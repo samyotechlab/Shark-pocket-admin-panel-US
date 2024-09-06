@@ -13,6 +13,7 @@ import CheckCircleIcon from '@mui/icons-material/Done';
 import ErrorIcon from '@mui/icons-material/Clear';
 import HourglassEmptyIcon from '@mui/icons-material/AccessTimeRounded';
 import ConfirmationModal from 'views/User/ConfirmationModal';
+import { Link } from 'react-router-dom';
 
 // ----------------------------------------------------------------------
 
@@ -125,7 +126,16 @@ const HelpSupport = () => {
       <AddDocuments open={openAdd} handleClose={handleCloseAdd} />
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-          <Typography variant="h4">Documents Lists</Typography>
+          <Typography variant="h4">Help and Support</Typography>
+          <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+            <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+              Dashboard
+            </Link>
+            /
+            <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+              Help and Support
+            </Link>
+          </Stack>
         </Stack>
         <TableStyle>
           <Box width="100%">

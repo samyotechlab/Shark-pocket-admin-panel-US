@@ -5767,8 +5767,8 @@ __webpack_require__.$Refresh$.runtime = __webpack_require__(/*! ./node_modules/r
 
 
 
-// const baseUrl = process.env.BASE_URL;
-const baseUrl = 'http://localhost:3001/';
+const baseUrl = process.env.REACT_APP_BACKEND_URL;
+// const baseUrl = 'http://localhost:3001/';
 const getByPostApi = async (path, data) => {
   const url = path;
   try {

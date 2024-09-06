@@ -22,6 +22,7 @@
     "@tabler/icons": "^1.72.0",
     "apexcharts": "^3.35.3",
     "axios": "^1.7.3",
+    "compressorjs": "^1.2.1",
     "dayjs": "^1.11.10",
     "dotenv": "^16.4.5",
     "formik": "^2.4.5",

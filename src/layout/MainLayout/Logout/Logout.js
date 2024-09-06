@@ -29,6 +29,9 @@ const LogOut = () => {
   useEffect(() => {
     setOpenConfirmation(true);
   });
+  const handleClose = async () => {
+    navigate(-1);
+  };
 
   return (
     <>

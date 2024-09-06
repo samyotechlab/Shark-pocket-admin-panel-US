@@ -13,6 +13,7 @@ import { toast } from 'react-toastify';
 import { getApi } from 'service/api';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { postApi } from 'service/api';
+import { Link } from 'react-router-dom';
 
 // ----------------------------------------------------------------------
 const Banners = () => {
@@ -95,6 +96,15 @@ const Banners = () => {
             <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
               Add Banners
             </Button>
+            <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+              <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+                Dashboard
+              </Link>
+              /
+              <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+                Banners
+              </Link>
+            </Stack>
           </Stack>
         </Stack>
         <TableStyle>

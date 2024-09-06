@@ -8,6 +8,7 @@ import Iconify from '../../ui-component/iconify';
 import AddPolicy from './AddPolicy';
 import { getByPostApi } from 'service/api';
 import TableStyle from '../../ui-component/TableStyle';
+import { Link } from 'react-router-dom';
 
 // ----------------------------------------------------------------------
 
@@ -115,6 +116,15 @@ const LeaderBoard = () => {
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent="space-between">
           <Typography variant="h4">Leader Board</Typography>
+          <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+            <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+              Dashboard
+            </Link>
+            /
+            <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+              LeaderBoard
+            </Link>
+          </Stack>
         </Stack>
         <TableStyle>
           <Box width="100%">

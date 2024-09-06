@@ -15,6 +15,7 @@ import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import TableStyle from 'ui-component/TableStyle';
 import Iconify from 'ui-component/iconify';
 import { getByPostApi } from 'service/api';
+import { Link } from 'react-router-dom';
 
 // ----------------------------------------------------------------------
 function BroadCast() {
@@ -88,6 +89,15 @@ function BroadCast() {
             <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
               Add BroadCast
             </Button>
+            <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+              <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+                Dashboard
+              </Link>
+              /
+              <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+                BroadCast
+              </Link>
+            </Stack>
           </Stack>
         </Stack>
         <TableStyle>

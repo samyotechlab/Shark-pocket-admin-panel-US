@@ -38,6 +38,8 @@ import User1 from 'assets/images/users/user-round.svg';
 
 // assets
 import { IconLogout, IconSearch, IconSettings, IconUser } from '@tabler/icons';
+import image from '../../../../assets/images/shark.jpg';
+import { fontWeight } from '@mui/system';
 
 // ==============================|| PROFILE MENU ||============================== //
 
@@ -111,7 +113,7 @@ const ProfileSection = () => {
         }}
         icon={
           <Avatar
-            src={User1}
+            src={image}
             sx={{
               ...theme.typography.mediumAvatar,
               margin: '8px 0 8px 8px !important',
@@ -123,7 +125,7 @@ const ProfileSection = () => {
             color="inherit"
           />
         }
-        label={<IconSettings stroke={1.5} size="1.5rem" color={theme.palette.primary.main} />}
+        label={<Typography style={{ fontWeight: 'bold', fontSize: 16 }}> Jesse</Typography>}
         variant="outlined"
         ref={anchorRef}
         aria-controls={open ? 'menu-list-grow' : undefined}

@@ -1,8 +1,6 @@
 import axios from 'axios';
 import { toast } from 'react-toastify';
-// const baseUrl = process.env.BASE_URL;
-const baseUrl = 'http://localhost:3001/';
-
+const baseUrl = process.env.REACT_APP_BACKEND_URL;
 export const getByPostApi = async (path, data) => {
   const url = path;
 

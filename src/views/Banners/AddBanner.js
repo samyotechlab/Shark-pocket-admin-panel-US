@@ -23,6 +23,7 @@ const AddKycData = (props) => {
   };
 
   const addBanner = async (values) => {
+    console.log('data', values);
     const data = new FormData();
     data.append('banner', values.banner);
     const response = await postApi('banner/store', data);

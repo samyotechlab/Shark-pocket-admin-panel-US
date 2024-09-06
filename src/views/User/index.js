@@ -7,7 +7,7 @@ import { getByPostApi, postApi } from 'service/api';
 import SendNotification from './SendNotification';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ViewIcon from '@mui/icons-material/Visibility';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 
 const User = () => {
@@ -128,7 +128,15 @@ const User = () => {
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
           <Typography variant="h4">User</Typography>
-          <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}></Stack>
+          <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+            <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+              Dashboard
+            </Link>
+            /
+            <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+              User
+            </Link>
+          </Stack>
         </Stack>
         <TableStyle>
           <Box width="100%">

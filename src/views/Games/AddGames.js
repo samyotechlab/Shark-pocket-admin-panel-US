@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import * as React from 'react';
 import { useState, useRef } from 'react';
 import Button from '@mui/material/Button';
@@ -19,9 +18,11 @@ import { FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup } from '
 import { toast } from 'react-toastify';
 import Palette from '../../ui-component/ThemePalette';
 import { postApi } from 'service/api';
+import Compressor from 'compressorjs';
 
 const AddGames = (props) => {
   const { open, handleClose, data, getGameData } = props;
+  console.log('dxata', data);
 
   const userid = localStorage.getItem('id');
 
@@ -45,12 +46,45 @@ const AddGames = (props) => {
     enroll_cost: data != null ? data.enroll_cost : '',
     description: data != null ? data.description : '',
     image: ''
-    // createdBy: userid
   };
 
+  const [base64Image, setBase64Image] = useState('');
+
+  const toBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+
+  const handleImageChange = async (event) => {
+    const file = event.currentTarget.files[0];
+    if (file) {
+      new Compressor(file, {
+        quality: 0.6,
+        success(result) {
+          const compressedFile = result;
+          if (compressedFile.size <= 25600) {
+            toBase64(compressedFile).then((base64Data) => {
+              setBase64Image(base64Data);
+              formik.setFieldValue('image', base64Data);
+              formik.setFieldValue('image_name', compressedFile.name);
+              formik.setFieldValue('image_size', compressedFile.size);
+            });
+          } else {
+            toast.error('Image size must not exceed 25 KB');
+          }
+        },
+        error(err) {
+          console.error('Image compression error:', err);
+          toast.error('Failed to compress image');
+        }
+      });
+    }
+  };
   const addGames = async (values) => {
     if (data != null) {
-      console.log('values------>', values);
       const editData = values;
       const result = await postApi('game/update', editData);
       getGameData();
@@ -65,16 +99,13 @@ const AddGames = (props) => {
   const handleChange = (event) => {
     const { name, value } = event.target;
     let filteredValue;
-
     if (name === 'winning_cost') {
       filteredValue = value.replace(/\D/g, '').slice(0, 5);
     } else if (name === 'enroll_cost') {
       filteredValue = value.replace(/\D/g, '').slice(0, 5);
     }
-
     formik.setFieldValue(name, filteredValue);
   };
-  // formik
   const formik = useFormik({
     initialValues,
     validationSchema,
@@ -93,8 +124,6 @@ const AddGames = (props) => {
           style={{
             display: 'flex',
             justifyContent: 'space-between'
-            // backgroundColor: "#2b4054",
-            // color: "white",
           }}
         >
           <Typography variant="h6">Add New Games </Typography>
@@ -131,9 +160,7 @@ const AddGames = (props) => {
                   InputLabelProps={{
                     shrink: true
                   }}
-                  onChange={(event) => {
-                    formik.setFieldValue('image', event.currentTarget.files[0]);
-                  }}
+                  onChange={handleImageChange}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={6}>

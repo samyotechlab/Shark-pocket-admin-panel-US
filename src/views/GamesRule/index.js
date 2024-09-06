@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import ViewIcon from '@mui/icons-material/Visibility';
@@ -40,10 +40,6 @@ const GameRule = (props) => {
   //   const { state } = useLocation();
   //   console.log('state', state);
 
-  const [open, setOpen] = React.useState(false);
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
-
   const { _id } = useParams();
   const gymId = localStorage.getItem('id');
   const [activeTab, setActiveTab] = useState('1');
@@ -57,6 +53,18 @@ const GameRule = (props) => {
   return (
     <>
       <Container>
+        <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
+          <Typography variant="h4">GameList</Typography>
+          <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+            <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+              Dashboard
+            </Link>
+            /
+            <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+              GameList
+            </Link>
+          </Stack>
+        </Stack>
         <Box sx={{ width: '100%', typography: 'body1' }}>
           <TabContext value={activeTab}>
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

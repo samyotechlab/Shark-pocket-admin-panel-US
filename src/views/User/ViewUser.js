@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 // @mui
 import { Container, Box, Card, Grid, IconButton, Switch, Typography } from '@mui/material';
 import Tab from '@mui/material/Tab';
@@ -62,6 +62,19 @@ const ViewUser = () => {
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
       <Container>
+        <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+          <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+            Dashboard
+          </Link>
+          /
+          <Link to="/dashboard/user" style={{ textDecoration: 'none', fontSize: 16 }}>
+            User
+          </Link>
+          /
+          <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+            View User
+          </Link>
+        </Stack>
         <Box sx={{ width: '100%', typography: 'body1' }}>
           <TabContext value={activeTab}>
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

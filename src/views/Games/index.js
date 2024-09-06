@@ -9,15 +9,11 @@ import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import Iconify from '../../ui-component/iconify';
 import AddGames from './AddGames';
 import { getByPostApi, postApi } from 'service/api';
-// import SendNotification from './SendNotification';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Switch from '@mui/material/Switch';
 import ViewIcon from '@mui/icons-material/Visibility';
-import FeedbackIcon from '@mui/icons-material/Feedback';
-import EditGames from './EditGames';
-import { Edit } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 
 // ----------------------------------------------------------------------
@@ -81,9 +77,7 @@ const Games = () => {
       }
     } else {
       const response = postApi('game/delete', { id: localStorage.getItem('id'), _id: selectedData._id });
-      if (response.data) {
-        getAllGames();
-      }
+      getAllGames();
     }
     setOpenConfirmation(false);
   };
@@ -196,10 +190,20 @@ const Games = () => {
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
           <Typography variant="h4">Games</Typography>
+
           <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
             <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
               Add Games
             </Button>
+            <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+              <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+                Dashboard
+              </Link>
+              /
+              <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+                Games
+              </Link>
+            </Stack>
           </Stack>
         </Stack>
         <TableStyle>

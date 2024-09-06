@@ -7,9 +7,11 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
 const ConfirmationModal = ({ open, setOpen, message, handleConfirm }) => {
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
+  const navigate = useNavigate();
 
   const handleClickOpen = () => {
     setOpen(true);
@@ -17,6 +19,7 @@ const ConfirmationModal = ({ open, setOpen, message, handleConfirm }) => {
 
   const handleClose = () => {
     setOpen(false);
+    navigate(-1);
   };
 
   return (

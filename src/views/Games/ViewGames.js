@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 
 import { Container, Box, Card, Grid, Button } from '@mui/material';
 import Tab from '@mui/material/Tab';
@@ -15,6 +15,7 @@ import PurcahseHistory from './PurchaseHistory';
 import PlayedHistory from './PlayedHistory';
 import LeaderBoard from './LeaderBoard';
 import { postApi } from 'service/api';
+import { Stack } from '@mui/system';
 
 const ViewGame = () => {
   const { state } = useLocation();
@@ -49,6 +50,19 @@ const ViewGame = () => {
   return (
     <>
       <Container>
+        <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+          <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+            Dashboard
+          </Link>
+          /
+          <Link to="/dashboard/games" style={{ textDecoration: 'none', fontSize: 16 }}>
+            Game
+          </Link>
+          /
+          <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+            View Game
+          </Link>
+        </Stack>
         <Box sx={{ width: '100%', typography: 'body1' }}>
           <TabContext value={activeTab}>
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>

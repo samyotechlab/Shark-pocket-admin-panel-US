@@ -100,14 +100,14 @@ const dashboard = {
       icon: icons.IconSend,
       breadcrumbs: false
     },
-    {
-      id: '06',
-      title: 'Reports',
-      type: 'item',
-      url: '/dashboard/reports',
-      icon: icons.IconReportSearch,
-      breadcrumbs: false
-    },
+    // {
+    //   id: '06',
+    //   title: 'Reports',
+    //   type: 'item',
+    //   url: '/dashboard/reports',
+    //   icon: icons.IconReportSearch,
+    //   breadcrumbs: false
+    // },
     {
       id: '07',
       title: 'States',

@@ -19,6 +19,7 @@ import ViewIcon from '@mui/icons-material/Visibility';
 import FeedbackIcon from '@mui/icons-material/Feedback';
 import ApprovedRequest from './ApprovedRequest';
 import ConfirmationModal from 'views/User/ConfirmationModal';
+import { Link } from 'react-router-dom';
 
 // ----------------------------------------------------------------------
 
@@ -181,22 +182,34 @@ const WithDrawRequest = () => {
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
           <Typography variant="h4">With Draw Request</Typography>
-          <FormControl variant="outlined" size="small" style={{ minWidth: 200 }}>
-            <InputLabel>Status</InputLabel>
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              label="Status" // This ensures the label is displayed inside the dropdown when no value is selected
-            >
-              <MenuItem value="">
-                <em>All</em>
-              </MenuItem>
-              <MenuItem value="Pending">Pending</MenuItem>
-              <MenuItem value="Rejected">Rejected</MenuItem>
-              <MenuItem value="Approved">Approved</MenuItem>
-            </Select>
-          </FormControl>
+          <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
+            <FormControl variant="outlined" size="small" style={{ minWidth: 200 }}>
+              <InputLabel>Status</InputLabel>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                label="Status" // This ensures the label is displayed inside the dropdown when no value is selected
+              >
+                <MenuItem value="">
+                  <em>All</em>
+                </MenuItem>
+                <MenuItem value="Pending">Pending</MenuItem>
+                <MenuItem value="Rejected">Rejected</MenuItem>
+                <MenuItem value="Approved">Approved</MenuItem>
+              </Select>
+            </FormControl>
+            <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
+              <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
+                Dashboard
+              </Link>
+              /
+              <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+                WithDrawRequest
+              </Link>
+            </Stack>
+          </Stack>
         </Stack>
+
         <TableStyle>
           <Box width="100%">
             <Card style={{ height: '600px', paddingTop: '15px' }}>
