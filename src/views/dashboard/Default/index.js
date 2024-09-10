@@ -61,8 +61,8 @@ const Dashboard = () => {
       console.error('Error fetching user data:', error);
     }
   };
-  const activeGames = game.filter((game) => game.status === 1);
-  const draftGames = game.filter((game) => game.status === 3);
+  const activeGames = game.filter((game) => game.status === 3);
+  const draftGames = game.filter((game) => game.status === 1);
 
   // Get counts
   const totalActiveGames = activeGames.length;

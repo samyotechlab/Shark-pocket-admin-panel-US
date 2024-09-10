@@ -10,6 +10,8 @@ import { Box, Stack } from '@mui/system';
 import TableStyle from 'ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { getByPostApi } from 'service/api';
+import CheckCircleIcon from '@mui/icons-material/Done';
+import ErrorIcon from '@mui/icons-material/Clear';
 
 // ==============================|| DASHBOARD DEFAULT - TOTAL GROWTH BAR CHART ||============================== //
 
@@ -79,6 +81,12 @@ const ViewUserData = () => {
       cellClassName: 'name-column--cell--capitalize',
       renderCell: (params) => (
         <>
+          {params.row.is_verified === 0 ? (
+            <ErrorIcon style={{ color: 'red', fontSize: 'large' }} />
+          ) : (
+            <CheckCircleIcon style={{ color: 'green', fontSize: 'large' }} />
+          )}
+          &nbsp; &nbsp;
           <Typography>{params.row.is_verified === 0 ? 'Not-Verified' : 'verified'}</Typography>
         </>
       )

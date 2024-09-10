@@ -28,7 +28,8 @@ const Games = () => {
   const [selectedData, setSelectedData] = useState(null);
   const [message, setMessage] = useState('');
   const [dialog, setDialog] = useState('');
-
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const getAllGames = async () => {
     setLoader(true);
@@ -84,7 +85,7 @@ const Games = () => {
 
   useEffect(() => {
     getAllGames();
-  }, []);
+  }, [page, pageSize]);
   const columns = [
     {
       field: '#',
@@ -217,6 +218,18 @@ const Games = () => {
                 slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}
                 rowCount={total}
+                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+                onPageChange={(newPage) => setPage(newPage)}
+                initialState={{
+                  pagination: {
+                    paginationModel: {
+                      pageSize: pageSize
+                    }
+                  }
+                }}
+                pageSizeOptions={[pageSize]}
+                pageSize={pageSize}
+                pagination
               />
             </Card>
           </Box>

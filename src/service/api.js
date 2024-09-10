@@ -32,9 +32,11 @@ export const loginPostApi = async (path, data) => {
   try {
     const response = await axios.post(baseUrl + url, data, {
       headers: {
+        'Content-Type': 'application/json',
         token: localStorage.getItem('token')
       }
     });
+    console.log('response', response);
     if (response?.data?.status === 0) {
       toast.error(response?.data?.message);
     } else {

@@ -76,7 +76,7 @@ const NegativePoint = () => {
       <Stack direction="row" alignItems="center" mb={5} justifyContent="space-between">
         <Typography variant="h4">Negative Point</Typography>
       </Stack>
-      <Stack direction="row" alignItems="center" mb={5} justifyContent="space-between">
+      <Stack direction="row" alignItems="center" mb={5} justifyContent="center">
         <Typography variant="h4">Negative Scoring for Even Number Selected will be as Below :-</Typography>
       </Stack>
       <Box width="100%">
@@ -87,7 +87,7 @@ const NegativePoint = () => {
             </Box>
           ) : (
             <form onSubmit={handleSubmit}>
-              <Stack spacing={3}>
+              <Stack spacing={3} alignItems={'center'}>
                 <Box display="flex" alignItems="center" gap={2}>
                   <FormLabel>Two Digit Negative Point</FormLabel>
                   <TextField
@@ -127,14 +127,14 @@ const NegativePoint = () => {
                     disabled={!isEditable}
                   />
                 </Box>
-                <Box display="flex" alignItems="center" gap={8}>
+                <Grid xs={6} item display={'flex'} alignItems={'center'} gap={5} justifyContent={'center'} style={{ padding: '20px' }}>
                   <Button variant="contained" color="primary" type="submit" size="small" sx={{ width: '100px' }} disabled={!isEditable}>
                     OK
                   </Button>
                   <Button variant="contained" color="error" size="small" sx={{ width: '100px' }} onClick={handleEdit}>
                     Edit
                   </Button>
-                </Box>
+                </Grid>
               </Stack>
             </form>
           )}

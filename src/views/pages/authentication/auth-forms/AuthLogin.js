@@ -45,32 +45,24 @@ const FirebaseLogin = ({ ...others }) => {
   const customization = useSelector((state) => state.customization);
   const [checked, setChecked] = useState(true);
 
-  const googleHandler = async () => {
-    console.error('Login');
-  };
-
   const LoginAdmin = async (values) => {
-    console.log('----------->');
-    console.log(values);
     const data = values;
     const loginResponse = await loginPostApi('login', data);
     if (loginResponse && loginResponse.status === 200) {
       localStorage.setItem('id', loginResponse?.data?.data?._id);
       localStorage.setItem('name', loginResponse?.data?.data?.name);
-      window.location.replace('/');
+      setTimeout(() => {
+        window.location.replace('/');
+      }, 500);
       // navigate('/');
     } else {
-      window.location.replace('/login');
+      // window.location.replace('/login');
     }
   };
 
   const [showPassword, setShowPassword] = useState(false);
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
-  };
-
-  const handleMouseDownPassword = (event) => {
-    event.preventDefault();
   };
 
   return (
@@ -86,6 +78,7 @@ const FirebaseLogin = ({ ...others }) => {
         })}
         onSubmit={async (values, { setErrors, setStatus, setSubmitting }) => {
           try {
+            await LoginAdmin(values);
             if (scriptedRef.current) {
               setStatus({ success: true });
               setSubmitting(false);
@@ -98,7 +91,6 @@ const FirebaseLogin = ({ ...others }) => {
               setSubmitting(false);
             }
           }
-          LoginAdmin(values);
         }}
       >
         {({ errors, handleBlur, handleChange, handleSubmit, isSubmitting, touched, values }) => (
@@ -133,13 +125,7 @@ const FirebaseLogin = ({ ...others }) => {
                 onChange={handleChange}
                 endAdornment={
                   <InputAdornment position="end">
-                    <IconButton
-                      aria-label="toggle password visibility"
-                      onClick={handleClickShowPassword}
-                      onMouseDown={handleMouseDownPassword}
-                      edge="end"
-                      size="large"
-                    >
+                    <IconButton aria-label="toggle password visibility" onClick={handleClickShowPassword} edge="end" size="large">
                       {showPassword ? <Visibility /> : <VisibilityOff />}
                     </IconButton>
                   </InputAdornment>
