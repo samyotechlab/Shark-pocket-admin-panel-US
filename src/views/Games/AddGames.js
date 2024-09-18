@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -8,21 +8,16 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
-import FormControl from '@mui/material/FormControl';
 import ClearIcon from '@mui/icons-material/Clear';
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import { FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup } from '@mui/material';
+import { FormLabel } from '@mui/material';
 import { toast } from 'react-toastify';
-import Palette from '../../ui-component/ThemePalette';
 import { postApi } from 'service/api';
 import Compressor from 'compressorjs';
 
 const AddGames = (props) => {
   const { open, handleClose, data, getGameData } = props;
-  console.log('dxata', data);
 
   const userid = localStorage.getItem('id');
 
@@ -33,6 +28,7 @@ const AddGames = (props) => {
     end_date: yup.date().required('End Date is required'),
     winning_cost: yup.string().required('Wining Cost is required'),
     enroll_cost: yup.string().required('Enroll Cost is required'),
+    image: yup.string().required('Image is required'),
     description: yup.string().required()
   });
 
@@ -48,41 +44,46 @@ const AddGames = (props) => {
     image: ''
   };
 
-  const [base64Image, setBase64Image] = useState('');
+  // const [base64Image, setBase64Image] = useState('');
 
-  const toBase64 = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
-    });
+  // const toBase64 = (file) =>
+  //   new Promise((resolve, reject) => {
+  //     const reader = new FileReader();
+  //     reader.readAsDataURL(file);
+  //     reader.onload = () => resolve(reader.result);
+  //     reader.onerror = (error) => reject(error);
+  //   });
 
-  const handleImageChange = async (event) => {
-    const file = event.currentTarget.files[0];
-    if (file) {
-      new Compressor(file, {
-        quality: 0.6,
-        success(result) {
-          const compressedFile = result;
-          if (compressedFile.size <= 25600) {
-            toBase64(compressedFile).then((base64Data) => {
-              setBase64Image(base64Data);
-              formik.setFieldValue('image', base64Data);
-              formik.setFieldValue('image_name', compressedFile.name);
-              formik.setFieldValue('image_size', compressedFile.size);
-            });
-          } else {
-            toast.error('Image size must not exceed 25 KB');
-          }
-        },
-        error(err) {
-          console.error('Image compression error:', err);
-          toast.error('Failed to compress image');
-        }
-      });
-    }
-  };
+  // const handleImageChange = async (event) => {
+  //   const file = event.currentTarget.files[0];
+  //   if (file) {
+  //     const validFormats = ['image/png', 'image/jpeg', 'image/jpg'];
+  //     if (!validFormats.includes(file.type)) {
+  //       toast.error('Only PNG and JPG images are allowed');
+  //       return;
+  //     }
+  //     new Compressor(file, {
+  //       quality: 0.8,
+  //       success(result) {
+  //         const compressedFile = result;
+  //         if (compressedFile.size <= 25600) {
+  //           toBase64(compressedFile).then((base64Data) => {
+  //             setBase64Image(base64Data);
+  //             formik.setFieldValue('image', base64Data);
+  //             formik.setFieldValue('image_name', compressedFile.name);
+  //             formik.setFieldValue('image_size', compressedFile.size);
+  //           });
+  //         } else {
+  //           toast.error('Image size must not exceed 25 KB');
+  //         }
+  //       },
+  //       error(err) {
+  //         console.error('Image compression error:', err);
+  //         toast.error('Failed to compress image');
+  //       }
+  //     });
+  //   }
+  // };
   const addGames = async (values) => {
     if (data != null) {
       const editData = values;
@@ -160,7 +161,8 @@ const AddGames = (props) => {
                   InputLabelProps={{
                     shrink: true
                   }}
-                  onChange={handleImageChange}
+                  helperText="Image size must be 20 to 30 kb"
+                  onChange={formik.handleChange}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={6}>

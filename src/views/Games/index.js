@@ -35,6 +35,7 @@ const Games = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('game/list', { user_id: localStorage.getItem('user_id') });
+
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setGameData(response?.data?.data);
@@ -106,6 +107,12 @@ const Games = () => {
     {
       field: 'description',
       headerName: 'Description',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'winning_cost',
+      headerName: 'Winning Cost',
       flex: 1,
       cellClassName: 'name-column--cell--capitalize'
     },

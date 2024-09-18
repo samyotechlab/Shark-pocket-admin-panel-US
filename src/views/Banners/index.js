@@ -21,6 +21,8 @@ const Banners = () => {
   const [loader, setLoader] = useState(false);
   const [banner, setBanner] = useState([]);
   const [total, setTotal] = useState(null);
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
 
   const getBanners = async () => {
     setLoader(true);
@@ -118,6 +120,18 @@ const Banners = () => {
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true } }}
                 rowCount={total}
+                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+                onPageChange={(newPage) => setPage(newPage)}
+                initialState={{
+                  pagination: {
+                    paginationModel: {
+                      pageSize: pageSize
+                    }
+                  }
+                }}
+                pageSizeOptions={[pageSize]}
+                pageSize={pageSize}
+                pagination
               />
             </Card>
           </Box>

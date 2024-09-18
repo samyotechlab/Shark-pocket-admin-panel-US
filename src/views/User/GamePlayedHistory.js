@@ -62,30 +62,30 @@ const GamePlayedHistory = () => {
       headerName: 'Scores',
       flex: 1.5,
       renderCell: (params) => {
-        const wrongSelection = params.row?.wrong_selection || {};
+        const wrongSelection = params.row?.wrong_selection_score || {};
+        const bonus_point_score = params.row?.bonus_point_score || {};
         const primeNumber = params.row?.prime_number || {};
-        const singleDigit = params.row?.single_digit || {};
         const doubleDigit = params.row?.double_digit || {};
         const tripleDigit = params.row?.triple_digit || {};
-        const pairFirstNumber = params.row?.pair_first_number || {};
-        const pairSecondNumber = params.row?.pair_second_number || {};
+        const quadruple_digit = params.row?.quadruple_digit || {};
+        const super_number = params.row?.super_number || {};
 
         return (
           <div>
             <p>
-              <b>Wrong Selection</b>: {wrongSelection.score || 0}
+              <b>Wrong Selection</b>: {wrongSelection || 0}
+              <br />
+              <b>Bonus Point</b>: {bonus_point_score || 0}
               <br />
               <b>Prime Number</b>: {primeNumber.score || 0}
-              <br />
-              <b>Single Digit</b>: {singleDigit.score || 0}
               <br />
               <b>Double Digits</b>: {doubleDigit.score || 0}
               <br />
               <b>Triple Digits</b>: {tripleDigit.score || 0}
               <br />
-              <b>Pair First</b>: {pairFirstNumber.score || 0}
+              <b>Quadraple Digits</b>: {quadruple_digit.score || 0}
               <br />
-              <b>Pair Second</b>: {pairSecondNumber.score || 0}
+              <b>Super Number</b>: {super_number.score || 0}
               <br />
             </p>
           </div>

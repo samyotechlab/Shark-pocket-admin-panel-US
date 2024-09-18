@@ -17,7 +17,40 @@ import { getApi, postApi, getByPostApi } from '../../service/api';
 
 const AddKycData = (props) => {
   const { open, handleClose, id, getKyc, kycData, isEditMode } = props;
-  console.log('kycData', kycData);
+
+  const FILE_SIZE = 2 * 1024 * 1024; // 2MB size limit
+  const SUPPORTED_FORMATS = ['image/jpg', 'image/jpeg', 'image/png'];
+
+  const validationSchema = yup.object({
+    aadhar_front: yup
+      .string()
+      .required('Aadhar Front is required')
+      .test('fileSize', 'Aadhar Front is required', (value) => value && value.size <= FILE_SIZE)
+      .test(
+        'fileFormat',
+        'Unsupported format. Please upload a .jpg or .png file',
+        (value) => value && SUPPORTED_FORMATS.includes(value.type)
+      ),
+    aadhar_back: yup
+      .mixed()
+      .required('Aadhar Back is required')
+      .test('fileSize', 'Aadhar Back is required', (value) => value && value.size <= FILE_SIZE)
+      .test(
+        'fileFormat',
+        'Unsupported format. Please upload a .jpg or .png file',
+        (value) => value && SUPPORTED_FORMATS.includes(value.type)
+      ),
+    pancard: yup
+      .mixed()
+      .required('Pan Card is required')
+      .test('fileSize', 'Pan Card is required', (value) => value && value.size <= FILE_SIZE)
+      .test(
+        'fileFormat',
+        'Unsupported format. Please upload a .jpg or .png file',
+        (value) => value && SUPPORTED_FORMATS.includes(value.type)
+      )
+  });
+
   const initialValues = {
     user_id: id,
     aadhar_front: kycData != undefined ? kycData.aadhar_front : '',
@@ -25,7 +58,7 @@ const AddKycData = (props) => {
     pancard: kycData != undefined ? kycData.pancard : '',
     _id: kycData != undefined ? kycData._id : ''
   };
-  console.log('initialValues', initialValues);
+
   const addBankDetails = async (values) => {
     if (kycData != undefined) {
       console.log('kycData', kycData._id);
@@ -50,10 +83,11 @@ const AddKycData = (props) => {
 
   const formik = useFormik({
     initialValues,
+    validationSchema,
     enableReinitialize: true,
     onSubmit: async (values) => {
-      handleClose();
       addBankDetails(values);
+      handleClose();
     }
   });
 
@@ -81,7 +115,7 @@ const AddKycData = (props) => {
                   <TextField
                     id="aadhar_front"
                     name="aadhar_front"
-                    size="small"
+                    // size="small"
                     type="file"
                     fullWidth
                     InputLabelProps={{

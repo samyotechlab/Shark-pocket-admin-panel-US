@@ -5,18 +5,10 @@ import { useEffect, useState } from 'react';
 import { Stack, Button, Container, Typography, Card, Box, IconButton, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import TableStyle from '../../ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import AddMeetings from './Addmeetings';
 import { getApi, getByPostApi, postApi } from 'service/api';
-import Iconify from '../../ui-component/iconify';
 import CheckCircleIcon from '@mui/icons-material/Done';
 import ErrorIcon from '@mui/icons-material/Clear';
 import HourglassEmptyIcon from '@mui/icons-material/AccessTimeRounded';
-import { padding } from '@mui/system';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import Switch from '@mui/material/Switch';
-import ViewIcon from '@mui/icons-material/Visibility';
-import FeedbackIcon from '@mui/icons-material/Feedback';
 import ApprovedRequest from './ApprovedRequest';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import { Link } from 'react-router-dom';
@@ -33,6 +25,8 @@ const WithDrawRequest = () => {
   const [message, setMessage] = useState('');
   const [requestData, setRequestData] = useState({});
   const [statusFilter, setStatusFilter] = useState('');
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
 
   const getWithDrawRequest = async () => {
     setLoader(true);
@@ -168,7 +162,7 @@ const WithDrawRequest = () => {
     if (statusFilter === 'Approved' && request.status === 5) return true;
     return false;
   });
-  console.log('filterd request', filteredRequests);
+
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
@@ -221,6 +215,18 @@ const WithDrawRequest = () => {
                 slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}
                 rowCount={total}
+                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+                onPageChange={(newPage) => setPage(newPage)}
+                initialState={{
+                  pagination: {
+                    paginationModel: {
+                      pageSize: pageSize
+                    }
+                  }
+                }}
+                pageSizeOptions={[pageSize]}
+                pageSize={pageSize}
+                pagination
               />
             </Card>
           </Box>

@@ -1,22 +1,30 @@
-import { Button, Card, Typography } from '@mui/material';
+import { Button, Card, IconButton, Switch, Typography } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
 import Iconify from 'ui-component/iconify';
 import TableStyle from 'ui-component/TableStyle';
-import { getByPostApi } from 'service/api';
+import { getByPostApi, postApi } from 'service/api';
 import { useParams } from 'react-router-dom';
+import AddWinningAmount from './AddWinningAmount';
+import ConfirmationModal from 'views/User/ConfirmationModal';
 
 const LeaderBoard = () => {
   const [leaderBoardData, setLeaderBoardData] = useState([]);
   const [loader, setLoader] = useState(false);
+  const [propsData, setPropsData] = useState({});
+  const [addWinning, setAddWinning] = useState(false);
+  const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [message, setMessage] = useState('');
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
+  const [disabledRows, setDisabledRows] = useState({});
   const { _id } = useParams();
 
   const getAllLeaderBoard = async () => {
     setLoader(true);
     try {
       const response = await getByPostApi('game_score/byGame', { userId: localStorage.getItem('user_id'), game_id: _id });
-      console.log('response=====>', response);
       if (response && response.status === 200) {
         setLeaderBoardData(response?.data?.data);
       }
@@ -27,7 +35,32 @@ const LeaderBoard = () => {
   };
   useEffect(() => {
     getAllLeaderBoard();
-  }, []);
+  }, [pageSize, page]);
+
+  const handleOpen = (data) => {
+    setPropsData(data);
+    setAddWinning(true);
+    setDisabledRows((prev) => ({
+      ...prev,
+      [data._id]: true
+    }));
+  };
+
+  const statusUser = async (data, isChecked) => {
+    setOpenConfirmation(true);
+    setPropsData({ ...data, is_displayed: isChecked ? 1 : 0 });
+    setMessage('Do you really want to change the status of state');
+  };
+
+  const handleConfirm = async () => {
+    const id = propsData._id;
+    const data = { is_displayed: propsData.is_displayed };
+    const response = await postApi(`winningsAmount/${id}`, data);
+    if (response.data) {
+      getAllLeaderBoard();
+    }
+    setOpenConfirmation(false);
+  };
   const columns = [
     {
       field: '#',
@@ -55,32 +88,12 @@ const LeaderBoard = () => {
       headerName: 'Scores',
       flex: 1,
       renderCell: (params) => {
-        const wrongSelection = params.row?.wrong_selection || {};
-        const primeNumber = params.row?.prime_number || {};
-        const singleDigit = params.row?.single_digit || {};
-        const doubleDigit = params.row?.double_digit || {};
-        const tripleDigit = params.row?.triple_digit || {};
-        const pairFirstNumber = params.row?.pair_first_number || {};
-        const pairSecondNumber = params.row?.pair_second_number || {};
-
         return (
           <div>
             <p>
-              <b>Wrong Selection</b>: {wrongSelection.score || 0}
+              <b>Total Score</b>:
               <br />
-              <b>Prime Number</b>: {primeNumber.score || 0}
-              <br />
-              <b>Single Digit</b>: {singleDigit.score || 0}
-              <br />
-              <b>Double Digits</b>: {doubleDigit.score || 0}
-              <br />
-              <b>Triple Digits</b>: {tripleDigit.score || 0}
-              <br />
-              <b>Pair First</b>: {pairFirstNumber.score || 0}
-              <br />
-              <b>Pair Second</b>: {pairSecondNumber.score || 0}
-              <br />
-              <b>Total Points</b>: <b>{params.row?.score || 0}</b>
+              <b>{params.row?.score || 0}</b>
             </p>
           </div>
         );
@@ -90,10 +103,67 @@ const LeaderBoard = () => {
       field: 'created_at',
       headerName: 'Date',
       flex: 1
+    },
+    {
+      field: 'winning_amount',
+      headerName: 'Winning Amount',
+      flex: 1
+    },
+    {
+      field: 'winningamount',
+      headerName: 'Add Wining Amount',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize',
+      renderCell: (params) => (
+        <>
+          {params?.row?.winning_amount ? (
+            <Button variant="contained" color="primary" disabled={true} size="small">
+              + Add
+            </Button>
+          ) : (
+            <Button variant="contained" color="primary" size="small" onClick={() => handleOpen(params?.row)}>
+              + Add
+            </Button>
+          )}
+        </>
+      )
+    },
+    {
+      field: 'action',
+      headerName: 'Action',
+      flex: 1,
+      renderCell: (params) => (
+        <IconButton color="error">
+          {params?.row?.winning_amount ? ( // Check if winning_amount exists
+            params?.row?.is_displayed === 1 ? (
+              <Switch
+                title="Active"
+                color="secondary"
+                checked={true}
+                size="small"
+                onClick={(e) => statusUser(params?.row, e.target.checked)}
+              />
+            ) : (
+              <Switch title="Deactive" checked={false} size="small" onClick={(e) => statusUser(params?.row, e.target.checked)} />
+            )
+          ) : (
+            <Switch title="Disabled" disabled={true} size="small" />
+          )}
+        </IconButton>
+      )
     }
   ];
+  const handleClose = () => setAddWinning(false);
   return (
     <>
+      <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={() => handleConfirm()} />
+      <AddWinningAmount
+        open={addWinning}
+        handleClose={handleClose}
+        data={propsData}
+        sendNotificationValue="true"
+        getAllLeaderBoard={getAllLeaderBoard}
+      />
       <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
         <Typography variant="h4">Deposite Wallet</Typography>
       </Stack>
@@ -107,7 +177,18 @@ const LeaderBoard = () => {
               getRowId={(row) => row._id}
               slots={{ toolbar: GridToolbar }}
               slotProps={{ toolbar: { showQuickFilter: true } }}
-              rowHeight={180}
+              onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+              onPageChange={(newPage) => setPage(newPage)}
+              initialState={{
+                pagination: {
+                  paginationModel: {
+                    pageSize: pageSize
+                  }
+                }
+              }}
+              pageSizeOptions={[pageSize]}
+              pageSize={pageSize}
+              pagination
             />
           </Card>
         </Box>

@@ -3,14 +3,7 @@
 import { useEffect, useState } from 'react';
 // @mui
 import { Stack, Container, Typography, Box, Button, Card } from '@mui/material';
-import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import ActionCalenderDropDown from './ActionCalenderDropDown';
-import AddTask from 'views/Banners/AddBanner';
-import AddCalls from 'views/Reports/Addcalls';
-import AddMeetings from 'views/WithDrawRequest/Addmeetings';
+import AddMeetings from 'views/Notification/Addmeetings';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import TableStyle from 'ui-component/TableStyle';
 import Iconify from 'ui-component/iconify';
@@ -23,8 +16,9 @@ function BroadCast() {
   const [loader, setLoader] = useState(false);
   const [withdrawrequest, setWithDrawRequest] = useState([]);
   const [total, setTotal] = useState(null);
-  const [propsData, setPropsData] = useState([]);
   const [openSendRequest, setSendRequest] = useState(false);
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
 
   const getBroadCast = async () => {
     setLoader(true);
@@ -33,6 +27,7 @@ function BroadCast() {
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setWithDrawRequest(response?.data?.data);
+        // console.log('response', response);
         setTotal(response?.data?.totalRecords);
       }
     } catch (error) {
@@ -80,14 +75,14 @@ function BroadCast() {
   const handleCloseSendRequest = () => setSendRequest(false);
   return (
     <>
-      <AddMeetings open={openAdd} handleClose={handleCloseAdd} />
+      <AddMeetings open={openAdd} handleClose={handleCloseAdd} getBroadCast={getBroadCast} />
 
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-          <Typography variant="h4">BroadCast</Typography>
+          <Typography variant="h4">Notification</Typography>
           <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
             <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
-              Add BroadCast
+              Add Notifications
             </Button>
             <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
               <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
@@ -111,6 +106,18 @@ function BroadCast() {
                 slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}
                 rowCount={total}
+                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+                onPageChange={(newPage) => setPage(newPage)}
+                initialState={{
+                  pagination: {
+                    paginationModel: {
+                      pageSize: pageSize
+                    }
+                  }
+                }}
+                pageSizeOptions={[pageSize]}
+                pageSize={pageSize}
+                pagination
               />
             </Card>
           </Box>

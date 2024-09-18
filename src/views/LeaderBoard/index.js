@@ -24,6 +24,7 @@ const LeaderBoard = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('game_score/list', { user_id: localStorage.getItem('user_id') });
+      console.log('response', response);
       if (response && response.status === 200) {
         setLeaderData(response?.data?.data || []);
         setTotal(response?.data?.totalRecords || 0);
@@ -76,24 +77,25 @@ const LeaderBoard = () => {
       headerName: 'Score Details',
       flex: 1,
       renderCell: (params) => {
-        const wrongSelection = params.row?.wrong_selection_score || {};
-        const primeNumber = params.row?.prime_number || {};
-        const superNumber = params.row?.super_number || {};
-        const bonus_point_score = params.row?.bonus_point_score || {};
-        const doubleDigit = params.row?.double_digit || {};
-        const tripleDigit = params.row?.triple_digit || {};
-        const quadruple_digit = params.row?.quadruple_digit || {};
+        const wrongSelection = params.row?.wrong_selection_score || [];
+        const primeNumber = params.row?.prime_number || [];
+        const superNumber = params.row?.super_number || [];
+        const bonus_point_score = params.row?.bonus_point_score || [];
+        const doubleDigit = params.row?.double_digit || [];
+        const tripleDigit = params.row?.triple_digit || [];
+        const quadruple_digit = params.row?.quadruple_digit || [];
 
         return (
           <div>
             <p>
               <b>Wrong Selection</b>: {wrongSelection || 0}
-              <br />
               <b>Prime Number</b>: {primeNumber.score || 0}
               <br />
               <b>Super Number</b>: {superNumber.score || 0}
               <br />
-              <b>Bonus Points</b>: {bonus_point_score || 0}
+              <b>Bonus Points</b>: {bonus_point_score.bonusPoints || 0}
+              <br />
+              <b>Super Points</b>: {bonus_point_score.superPoints || 0}
               <br />
               <b>Double Digits</b>: {doubleDigit.score || 0}
               <br />

@@ -118,7 +118,7 @@ const dashboard = {
     },
     {
       id: '08',
-      title: 'Broadcast',
+      title: 'Notification',
       type: 'item',
       url: '/dashboard/broadcast',
       icon: icons.IconBell,

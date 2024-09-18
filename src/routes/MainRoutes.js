@@ -16,7 +16,7 @@ const States = Loadable(lazy(() => import('views/States')));
 const Banners = Loadable(lazy(() => import('views/Banners')));
 const EmailTemplates = Loadable(lazy(() => import('views/EmailTemplates')));
 const HelpSupport = Loadable(lazy(() => import('views/Help&Support')));
-const BroadCast = Loadable(lazy(() => import('views/BroadCast')));
+const Notification = Loadable(lazy(() => import('views/Notification')));
 const AddTemplates = Loadable(lazy(() => import('views/EmailTemplates/AddTemplates')));
 const ViewUser = Loadable(lazy(() => import('views/User/ViewUser')));
 const ViewGame = Loadable(lazy(() => import('views/Games/ViewGames')));
@@ -137,7 +137,7 @@ const MainRoutes = {
       children: [
         {
           path: 'broadcast',
-          element: <BroadCast />
+          element: <Notification />
         }
       ]
     },

@@ -6,6 +6,7 @@ import Iconify from 'ui-component/iconify';
 import TableStyle from 'ui-component/TableStyle';
 import { getByPostApi } from 'service/api';
 import { useParams } from 'react-router-dom';
+import BonusPoint from 'views/GamesRule/BonusPoint';
 
 const PlayedHistory = () => {
   const [playedHistoryData, setPlayedHistoryData] = useState([]);
@@ -54,30 +55,27 @@ const PlayedHistory = () => {
       headerName: 'Scores',
       flex: 1,
       renderCell: (params) => {
-        const wrongSelection = params.row?.wrong_selection || {};
-        const primeNumber = params.row?.prime_number || {};
-        const singleDigit = params.row?.single_digit || {};
-        const doubleDigit = params.row?.double_digit || {};
-        const tripleDigit = params.row?.triple_digit || {};
-        const pairFirstNumber = params.row?.pair_first_number || {};
-        const pairSecondNumber = params.row?.pair_second_number || {};
+        const wrongSelection = params.row?.wrong_selection_score || [];
+        const bonusPoint = params.row?.bonus_point_score || [];
+        const primeNumber = params.row?.prime_number || [];
+        const doubleDigit = params.row?.double_digit || [];
+        const tripleDigit = params.row?.triple_digit || [];
+        const quadrupleDigit = params.row?.quadruple_digit || [];
 
         return (
           <div>
             <p>
-              <b>Wrong Selection</b>: {wrongSelection.score || 0}
+              <b>Wrong Selection</b>: {wrongSelection || 0}
+              <br />
+              <b>Bonus Points</b>: {bonusPoint || 0}
               <br />
               <b>Prime Number</b>: {primeNumber.score || 0}
-              <br />
-              <b>Single Digit</b>: {singleDigit.score || 0}
               <br />
               <b>Double Digits</b>: {doubleDigit.score || 0}
               <br />
               <b>Triple Digits</b>: {tripleDigit.score || 0}
               <br />
-              <b>Pair First</b>: {pairFirstNumber.score || 0}
-              <br />
-              <b>Pair Second</b>: {pairSecondNumber.score || 0}
+              <b>Quadraple Digit</b>: {quadrupleDigit.score || 0}
               <br />
               <b>Total Points</b>: <b>{params.row?.score || 0}</b>
             </p>

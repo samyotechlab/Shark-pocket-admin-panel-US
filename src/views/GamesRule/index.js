@@ -3,12 +3,6 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
-import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import EditIcon from '@mui/icons-material/Edit';
-import ViewIcon from '@mui/icons-material/Visibility';
-import DeleteIcon from '@mui/icons-material/Delete';
-import Iconify from '../../ui-component/iconify';
-import Modal from '@mui/material/Modal';
 
 // @mui
 import { Stack, Button, Container, Typography, Box, Card, IconButton, Grid } from '@mui/material';
@@ -17,9 +11,6 @@ import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
 import TableStyle from '../../ui-component/TableStyle';
-import * as yup from 'yup';
-import { useFormik } from 'formik';
-import { getApi, postApi, getByPostApi } from '../../service/api';
 import NumberSelection from './NumberSelection';
 import NegativePoint from './NegativePoint';
 import SuperNumber from './SuperNumber';
@@ -73,7 +64,7 @@ const GameRule = (props) => {
                 <Tab label="Negative Point" value="2" />
                 <Tab label="Super Number" value="3" />
                 <Tab label="Bonus Points" value="4" />
-                <Tab label="Payer Ranking" value="5" />
+                <Tab label="Player Ranking" value="5" />
               </TabList>
             </Box>
             <TabPanel value="1">

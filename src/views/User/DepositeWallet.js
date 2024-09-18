@@ -21,6 +21,7 @@ const DepositeWallet = () => {
 
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
+        console.log('response', response);
         setDepositeWalletData(response?.data?.data);
         setAmount(response?.data?.totalAmount);
       }
@@ -66,7 +67,11 @@ const DepositeWallet = () => {
       field: 'type',
       headerName: 'Type',
       flex: 1,
-      renderCell: (params) => <Typography>{params.rows == 0 ? 'Debit' : 'Credit'}</Typography>
+      renderCell: (params) => (
+        <>
+          <Typography>{params.row.type === 0 ? 'Debit' : 'Credit'}</Typography>
+        </>
+      )
     },
     {
       field: 'created_at',
