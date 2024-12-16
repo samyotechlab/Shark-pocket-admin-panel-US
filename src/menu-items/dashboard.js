@@ -142,6 +142,14 @@ const dashboard = {
     },
     {
       id: '11',
+      title: 'Tax Invoice',
+      type: 'item',
+      url: '/dashboard/taxinvoice',
+      icon: icons.IconHelp,
+      breadcrumbs: false
+    },
+    {
+      id: '12',
       title: 'Log out',
       type: 'item',
       url: '/dashboard/logout',

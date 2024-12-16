@@ -15,6 +15,7 @@ import Switch from '@mui/material/Switch';
 import ViewIcon from '@mui/icons-material/Visibility';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
+import { padding } from '@mui/system';
 
 // ----------------------------------------------------------------------
 
@@ -35,7 +36,7 @@ const Games = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('game/list', { user_id: localStorage.getItem('user_id') });
-
+      console.log('response=======>', response);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setGameData(response?.data?.data);
@@ -215,8 +216,14 @@ const Games = () => {
           </Stack>
         </Stack>
         <TableStyle>
-          <Box width="100%">
-            <Card style={{ height: '600px', paddingTop: '15px' }}>
+          <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            width="115%"
+            // Full viewport height to center vertically
+          >
+            <Card style={{ height: '600px', width: '100%', maxWidth: '1300px', paddingTop: '15px' }}>
               <DataGrid
                 rows={gameData}
                 columns={columns}

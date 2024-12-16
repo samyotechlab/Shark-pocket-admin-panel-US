@@ -41,58 +41,35 @@ const AddGames = (props) => {
     winning_cost: data != null ? data.winning_cost : '',
     enroll_cost: data != null ? data.enroll_cost : '',
     description: data != null ? data.description : '',
-    image: ''
+    image: data != null ? data.image_name : ''
   };
 
-  // const [base64Image, setBase64Image] = useState('');
-
-  // const toBase64 = (file) =>
-  //   new Promise((resolve, reject) => {
-  //     const reader = new FileReader();
-  //     reader.readAsDataURL(file);
-  //     reader.onload = () => resolve(reader.result);
-  //     reader.onerror = (error) => reject(error);
-  //   });
-
-  // const handleImageChange = async (event) => {
-  //   const file = event.currentTarget.files[0];
-  //   if (file) {
-  //     const validFormats = ['image/png', 'image/jpeg', 'image/jpg'];
-  //     if (!validFormats.includes(file.type)) {
-  //       toast.error('Only PNG and JPG images are allowed');
-  //       return;
-  //     }
-  //     new Compressor(file, {
-  //       quality: 0.8,
-  //       success(result) {
-  //         const compressedFile = result;
-  //         if (compressedFile.size <= 25600) {
-  //           toBase64(compressedFile).then((base64Data) => {
-  //             setBase64Image(base64Data);
-  //             formik.setFieldValue('image', base64Data);
-  //             formik.setFieldValue('image_name', compressedFile.name);
-  //             formik.setFieldValue('image_size', compressedFile.size);
-  //           });
-  //         } else {
-  //           toast.error('Image size must not exceed 25 KB');
-  //         }
-  //       },
-  //       error(err) {
-  //         console.error('Image compression error:', err);
-  //         toast.error('Failed to compress image');
-  //       }
-  //     });
-  //   }
-  // };
   const addGames = async (values) => {
     if (data != null) {
-      const editData = values;
+      console.log('values', values);
+      const editData = new FormData();
+      editData.append('_id', values._id);
+      editData.append('title', values.title);
+      editData.append('image', values.image);
+      editData.append('start_date', values.start_date);
+      editData.append('end_date', values.end_date);
+      editData.append('winning_cost', values.winning_cost);
+      editData.append('enroll_cost', values.enroll_cost);
+      editData.append('description', values.description);
       const result = await postApi('game/update', editData);
       getGameData();
     } else {
       console.log('values', values);
-      const adddata = values;
-      const result = await postApi('game/store', adddata);
+      const addData = new FormData();
+      console.log('add Data', addData);
+      addData.append('title', values.title);
+      addData.append('image', values.image);
+      addData.append('start_date', values.start_date);
+      addData.append('end_date', values.end_date);
+      addData.append('winning_cost', values.winning_cost);
+      addData.append('enroll_cost', values.enroll_cost);
+      addData.append('description', values.description);
+      const result = await postApi('game/store', addData);
       console.log('result', result);
       getGameData();
     }
@@ -162,12 +139,15 @@ const AddGames = (props) => {
                     shrink: true
                   }}
                   helperText="Image size must be 20 to 30 kb"
-                  onChange={formik.handleChange}
+                  onChange={(event) => {
+                    formik.setFieldValue('image', event.currentTarget.files[0]);
+                  }}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={6}>
                 <FormLabel>Start Date</FormLabel>
                 <TextField
+                  id="start_date"
                   name="start_date"
                   type="date"
                   size="small"
@@ -181,6 +161,7 @@ const AddGames = (props) => {
               <Grid item xs={12} sm={6} md={6}>
                 <FormLabel>End Date</FormLabel>
                 <TextField
+                  id="end_date"
                   name="end_date"
                   type="date"
                   size="small"

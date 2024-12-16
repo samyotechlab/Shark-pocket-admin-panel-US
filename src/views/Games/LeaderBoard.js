@@ -134,7 +134,7 @@ const LeaderBoard = () => {
       flex: 1,
       renderCell: (params) => (
         <IconButton color="error">
-          {params?.row?.winning_amount ? ( // Check if winning_amount exists
+          {params?.row?.winning_amount ? (
             params?.row?.is_displayed === 1 ? (
               <Switch
                 title="Active"

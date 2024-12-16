@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { toast } from 'react-toastify';
 const baseUrl = process.env.REACT_APP_BACKEND_URL;
+
+console.log("baseurl",baseUrl)
 export const getByPostApi = async (path, data) => {
   const url = path;
 
@@ -68,6 +70,7 @@ export const postApi = async (path, data) => {
         token: localStorage.getItem('token')
       }
     });
+    console.log('reponse', response);
 
     if (response && response.status === 200) {
       if (response.data.status == 1) {

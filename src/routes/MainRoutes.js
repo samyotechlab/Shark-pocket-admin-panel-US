@@ -19,8 +19,10 @@ const HelpSupport = Loadable(lazy(() => import('views/Help&Support')));
 const Notification = Loadable(lazy(() => import('views/Notification')));
 const AddTemplates = Loadable(lazy(() => import('views/EmailTemplates/AddTemplates')));
 const ViewUser = Loadable(lazy(() => import('views/User/ViewUser')));
+const Invoice = Loadable(lazy(() => import('views/TaxInvoice/Invoice/Invoice')));
 const ViewGame = Loadable(lazy(() => import('views/Games/ViewGames')));
 const GameRule = Loadable(lazy(() => import('views/GamesRule')));
+const TaxInvoice = Loadable(lazy(() => import('views/TaxInvoice')));
 const Logout = Loadable(lazy(() => import('layout/MainLayout/Logout/Logout')));
 
 // ==============================|| MAIN ROUTING ||============================== //
@@ -174,6 +176,24 @@ const MainRoutes = {
         {
           path: 'gamerules',
           element: <GameRule />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
+          path: 'taxinvoice',
+          element: <TaxInvoice />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
+          path: 'taxinvoice/invoice/app/:id',
+          element: <Invoice />
         }
       ]
     }
