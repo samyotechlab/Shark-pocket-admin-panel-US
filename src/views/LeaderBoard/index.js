@@ -88,22 +88,24 @@ const LeaderBoard = () => {
         return (
           <div>
             <p>
-              <b>Wrong Selection</b>: {wrongSelection || 0}
-              <b>Prime Number</b>: {primeNumber.score || 0}
               <br />
-              <b>Super Number</b>: {superNumber.score || 0}
+              <b>Wrong Selection</b>: {wrongSelection?.toFixed(2) || 0}
               <br />
-              <b>Bonus Points</b>: {bonus_point_score.bonusPoints || 0}
+              <b>Prime Number</b>: {primeNumber.score?.toFixed(2) || 0}
               <br />
-              <b>Super Points</b>: {bonus_point_score.superPoints || 0}
+              <b>Super Number</b>: {superNumber.score?.toFixed(2) || 0}
               <br />
-              <b>Double Digits</b>: {doubleDigit.score || 0}
+              <b>Bonus Points</b>: {bonus_point_score.bonusPoints?.toFixed(2) || 0}
               <br />
-              <b>Triple Digits</b>: {tripleDigit.score || 0}
+              <b>Super Points</b>: {bonus_point_score.superPoints?.toFixed(2) || 0}
               <br />
-              <b>Quadraple Digits</b>: {quadruple_digit.score || 0}
+              <b>Double Digits</b>: {doubleDigit.score?.toFixed(2) || 0}
               <br />
-              <b>Total Points</b>: <b>{params.row?.score || 0}</b>
+              <b>Triple Digits</b>: {tripleDigit.score?.toFixed(2) || 0}
+              <br />
+              <b>Quadraple Digits</b>: {quadruple_digit.score?.toFixed(2) || 0}
+              <br />
+              <b>Total Points</b>: <b>{params.row?.score?.toFixed(2) || 0}</b>
             </p>
           </div>
         );
@@ -153,7 +155,16 @@ const LeaderBoard = () => {
                 pageSizeOptions={[pageSize]}
                 pageSize={pageSize}
                 pagination
-                rowHeight={180}
+                rowHeight={230}
+                sx={{
+                  '& .MuiDataGrid-cell:last-child': {
+                    overflowY: 'scroll !important',
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': {
+                      display: 'none'
+                    }
+                  }
+                }}
               />
             </Card>
           </Box>

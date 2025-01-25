@@ -53,7 +53,7 @@ const HelpSupport = () => {
     setMessage('Do you really want to change the status of state');
   };
   const handleConfirm = async () => {
-    const response = await postApi('helpAndSupport_request/status', { status: propsData.status, _id: propsData.data._id });
+    const response = await postApi('helpAndSupport_request/status', { status: propsData?.status, _id: propsData?.data?._id });
     if (response.data) {
       getHelpAndSupport();
     }
@@ -93,13 +93,13 @@ const HelpSupport = () => {
       flex: 1,
       renderCell: (params) => (
         <Typography>
-          {params.value === 0 ? (
+          {params?.value === 0 ? (
             <HourglassEmptyIcon style={{ color: 'gold', fontSize: 'large' }} />
           ) : (
             <CheckCircleIcon style={{ color: 'green', fontSize: 'large' }} />
           )}
           &nbsp;
-          {params.value === 0 ? 'Requested' : 'Resolved'}
+          {params?.value === 0 ? 'Requested' : 'Resolved'}
         </Typography>
       )
     },
@@ -109,7 +109,7 @@ const HelpSupport = () => {
       flex: 1,
       renderCell: (params) => (
         <IconButton color="error">
-          {params?.row.status === 0 ? (
+          {params?.row?.status === 0 ? (
             <Switch title="Deactive" checked={false} size="small" onClick={() => statusUser(params?.row, 1)} />
           ) : (
             <Switch title="Active" color="secondary" checked={true} size="small" onClick={() => statusUser(params?.row, 0)} />
@@ -141,7 +141,7 @@ const HelpSupport = () => {
           <Box width="100%">
             <Card style={{ height: '600px', paddingTop: '15px' }}>
               <DataGrid
-                rows={helpSupportData}
+                rows={helpSupportData || []}
                 columns={columns}
                 getRowId={(row) => row._id}
                 slots={{ toolbar: GridToolbar }}

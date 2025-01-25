@@ -15,7 +15,7 @@ import Switch from '@mui/material/Switch';
 import ViewIcon from '@mui/icons-material/Visibility';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
-import { padding } from '@mui/system';
+import { maxWidth, minWidth, padding } from '@mui/system';
 
 // ----------------------------------------------------------------------
 
@@ -94,6 +94,7 @@ const Games = () => {
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.2,
+
       valueGetter: (params) => {
         const index = gameData?.indexOf(params?.row);
         return index + 1 < 10 ? `0${index + 1}` : index + 1;
@@ -147,8 +148,9 @@ const Games = () => {
       field: 'action',
       headerName: 'Action',
       flex: 1,
+
       renderCell: (params) => (
-        <div>
+        <div style={{ minWidth: 'auto', maxWidth: 'auto' }}>
           {params?.row.status === 1 || params?.row.status === 3 ? (
             <>
               <IconButton title="Edit" color="primary" onClick={() => handleGameEdit(params.row)}>
@@ -216,35 +218,44 @@ const Games = () => {
           </Stack>
         </Stack>
         <TableStyle>
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            width="115%"
-            // Full viewport height to center vertically
-          >
-            <Card style={{ height: '600px', width: '100%', maxWidth: '1300px', paddingTop: '15px' }}>
-              <DataGrid
-                rows={gameData}
-                columns={columns}
-                getRowId={(row) => row._id}
-                slots={{ toolbar: GridToolbar }}
-                slotProps={{ toolbar: { showQuickFilter: true } }}
-                loading={loader}
-                rowCount={total}
-                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
-                onPageChange={(newPage) => setPage(newPage)}
-                initialState={{
-                  pagination: {
-                    paginationModel: {
-                      pageSize: pageSize
-                    }
-                  }
+          <Box display="flex" justifyContent="center" alignItems="center">
+            <Card style={{ height: '600px', width: '100%', maxWidth: '1150px', paddingTop: '15px' }}>
+              <Box
+                style={{
+                  overflowX: 'auto',
+                  width: '100%'
                 }}
-                pageSizeOptions={[pageSize]}
-                pageSize={pageSize}
-                pagination
-              />
+              >
+                <DataGrid
+                  rows={gameData}
+                  columns={columns}
+                  getRowId={(row) => row._id}
+                  slots={{ toolbar: GridToolbar }}
+                  slotProps={{ toolbar: { showQuickFilter: true } }}
+                  loading={loader}
+                  rowCount={total}
+                  onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
+                  onPageChange={(newPage) => setPage(newPage)}
+                  initialState={{
+                    pagination: {
+                      paginationModel: {
+                        pageSize: pageSize
+                      }
+                    }
+                  }}
+                  pageSizeOptions={[pageSize]}
+                  pageSize={pageSize}
+                  pagination
+                  style={{
+                    minWidth: '800px'
+                  }}
+                  sx={{
+                    '& .MuiDataGrid-cell:last-child': {
+                      overflow: 'unset !important'
+                    }
+                  }}
+                />
+              </Box>
             </Card>
           </Box>
         </TableStyle>
