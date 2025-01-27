@@ -219,10 +219,10 @@ const Games = () => {
         </Stack>
         <TableStyle>
           <Box display="flex" justifyContent="center" alignItems="center">
-            <Card style={{ height: '600px', width: '100%', maxWidth: '1150px', paddingTop: '15px' }}>
+            <Card style={{ height: 'auto', width: '100%', maxWidth: '1150px', paddingTop: '15px' }}>
               <Box
                 style={{
-                  overflowX: 'auto',
+                  overflow: "auto",
                   width: '100%'
                 }}
               >
@@ -247,7 +247,7 @@ const Games = () => {
                   pageSize={pageSize}
                   pagination
                   style={{
-                    minWidth: '800px'
+                    minWidth: '800px',
                   }}
                   sx={{
                     '& .MuiDataGrid-cell:last-child': {
