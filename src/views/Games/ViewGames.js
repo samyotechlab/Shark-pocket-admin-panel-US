@@ -8,7 +8,7 @@ import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
 import TableStyle from '../../ui-component/TableStyle';
-import { getApi } from 'service/api';
+import { encryptionPostApi, getApi } from 'service/api';
 
 import Tickets from './Tickets';
 import PurcahseHistory from './PurchaseHistory';
@@ -16,6 +16,7 @@ import PlayedHistory from './PlayedHistory';
 import LeaderBoard from './LeaderBoard';
 import { postApi } from 'service/api';
 import { Stack } from '@mui/system';
+import { encryptData } from 'utils/encryptData';
 
 const ViewGame = () => {
   const { state } = useLocation();
@@ -32,9 +33,13 @@ const ViewGame = () => {
   };
 
   const endGame = async () => {
-    const response = await postApi(`game/endGame`, { game_id: _id });
+  const key='sharkpocketdevelopedbysamyoindoreteam'
+    console.log("key=====>",key)
+   const encryptedData = encryptData(key,_id)
+   console.log("encryptData=====>",encryptedData)
+    const response = await encryptionPostApi(`game/endGame`, { encryptedData});
     console.log('response', response);
-    getGameById(_id);
+    // getGameById(_id);
   };
   useEffect(() => {
     getGameById(_id);

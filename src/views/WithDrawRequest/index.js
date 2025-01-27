@@ -32,7 +32,7 @@ const WithDrawRequest = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('withdraw_request/list', { id: localStorage.getItem('id') });
-
+      console.log("response",response)
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setWithDrawRequest(response?.data?.data);

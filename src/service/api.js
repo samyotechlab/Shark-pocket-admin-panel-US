@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { toast } from 'react-toastify';
+
 const baseUrl = process.env.REACT_APP_BACKEND_URL;
+
 
 console.log("baseurl",baseUrl)
 export const getByPostApi = async (path, data) => {
@@ -64,6 +66,35 @@ export const loginPostApi = async (path, data) => {
 export const postApi = async (path, data) => {
   const url = path;
 
+  try {
+    const response = await axios.post(baseUrl + url, data, {
+      headers: {
+        token: localStorage.getItem('token')
+      }
+    });
+    console.log('reponse', response);
+
+    if (response && response.status === 200) {
+      if (response.data.status == 1) {
+        toast.success(response.data.message);
+      } else {
+        toast.error(response.data.message);
+      }
+    }
+    return response;
+  } catch (error) {
+    if (error && error.response) {
+      if (error && error.response.data && error.response.status === 401) {
+        if (error.response.data.message) {
+          toast.error(error.response.data.message);
+        }
+      }
+    }
+  }
+};
+
+export const encryptionPostApi = async (path, data) => {
+  const url = path;
   try {
     const response = await axios.post(baseUrl + url, data, {
       headers: {
