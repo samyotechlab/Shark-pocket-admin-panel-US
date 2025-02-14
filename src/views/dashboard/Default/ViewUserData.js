@@ -70,7 +70,7 @@ const ViewUserData = () => {
       cellClassName: 'name-column--cell--capitalize',
       renderCell: (params) => (
         <>
-          <Typography>{params.row.gender === 0 ? 'male' : 'female'}</Typography>
+          <Typography>{params.row.gender === "M" ? 'male' : 'female'}</Typography>
         </>
       )
     },

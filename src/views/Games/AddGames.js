@@ -1,248 +1,176 @@
 import * as React from 'react';
-import { useState } from 'react';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
-import Typography from '@mui/material/Typography';
-import Grid from '@mui/material/Grid';
-import TextField from '@mui/material/TextField';
+import { useState, useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+  Grid,
+  TextField,
+  FormLabel,
+  RadioGroup,
+  FormControlLabel,
+  Radio
+} from '@mui/material';
 import ClearIcon from '@mui/icons-material/Clear';
-import { useFormik } from 'formik';
-import * as yup from 'yup';
-import { FormLabel } from '@mui/material';
 import { toast } from 'react-toastify';
 import { postApi } from 'service/api';
-import Compressor from 'compressorjs';
+
+const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  return isNaN(date.getTime()) ? dateString : date.toISOString().split('T')[0];
+};
 
 const AddGames = (props) => {
   const { open, handleClose, data, getGameData } = props;
 
-  const userid = localStorage.getItem('id');
-
-  // -----------  validationSchema
-  const validationSchema = yup.object({
-    title: yup.string().required('Game Title is required'),
-    start_date: yup.date().required('Start Date is required'),
-    end_date: yup.date().required('End Date is required'),
-    winning_cost: yup.string().required('Wining Cost is required'),
-    enroll_cost: yup.string().required('Enroll Cost is required'),
-    image: yup.string().required('Image is required'),
-    description: yup.string().required()
+  const { register, handleSubmit, setValue, control, reset, watch } = useForm({
+    defaultValues: {
+      _id: '',
+      title: '',
+      start_date: '',
+      end_date: '',
+      winning_cost: '0',
+      enroll_cost: '',
+      description: '',
+      image: null,
+      winning_price: '',
+      game_info: '',
+      frequency: 'weekly', 
+      questions: ''
+    }
   });
 
-  // -----------   initialValues
-  const initialValues = {
-    _id: data != null ? data._id : '',
-    title: data != null ? data.title : '',
-    start_date: data != null ? data.start_date : '',
-    end_date: data != null ? data.end_date : '',
-    winning_cost: data != null ? data.winning_cost : '',
-    enroll_cost: data != null ? data.enroll_cost : '',
-    description: data != null ? data.description : '',
-    image: data != null ? data.image_name : ''
-  };
-
-  const addGames = async (values) => {
-    if (data != null) {
-      console.log('values', values);
-      const editData = new FormData();
-      editData.append('_id', values._id);
-      editData.append('title', values.title);
-      editData.append('image', values.image);
-      editData.append('start_date', values.start_date);
-      editData.append('end_date', values.end_date);
-      editData.append('winning_cost', values.winning_cost);
-      editData.append('enroll_cost', values.enroll_cost);
-      editData.append('description', values.description);
-      const result = await postApi('game/update', editData);
-      getGameData();
+  // Prefill data when editing
+  useEffect(() => {
+    if (data) {
+      setValue('_id', data._id || '');
+      setValue('title', data.title || '');
+      setValue('start_date', formatDate(data.start_date));
+      setValue('end_date', formatDate(data.end_date));
+      setValue('winning_cost', data.winning_cost || '0');
+      setValue('enroll_cost', data.enroll_cost || '');
+      setValue('description', data.description || '');
+      setValue('image', data.image_name || '');
+      setValue('winning_price', data.winning_price || '');
+      setValue('game_info', data.game_info || data.description || '');
+      setValue('questions', data.questions || '');
     } else {
-      console.log('values', values);
-      const addData = new FormData();
-      console.log('add Data', addData);
-      addData.append('title', values.title);
-      addData.append('image', values.image);
-      addData.append('start_date', values.start_date);
-      addData.append('end_date', values.end_date);
-      addData.append('winning_cost', values.winning_cost);
-      addData.append('enroll_cost', values.enroll_cost);
-      addData.append('description', values.description);
-      const result = await postApi('game/store', addData);
-      console.log('result', result);
-      getGameData();
+      reset();
     }
+  }, [data, setValue, reset]);
+
+  const onSubmit = async (values) => {
+    handleClose();
+
+    const formData = new FormData();
+    Object.keys(values).forEach((key) => {
+      formData.append(key, values[key]);
+    });
+
+    const result = data ? await postApi('game/update', formData) : await postApi('game/store', formData);
+
+    console.log('result', result);
+    getGameData();
   };
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    let filteredValue;
-    if (name === 'winning_cost') {
-      filteredValue = value.replace(/\D/g, '').slice(0, 5);
-    } else if (name === 'enroll_cost') {
-      filteredValue = value.replace(/\D/g, '').slice(0, 5);
-    }
-    formik.setFieldValue(name, filteredValue);
-  };
-  const formik = useFormik({
-    initialValues,
-    validationSchema,
-    enableReinitialize: true,
-    onSubmit: async (values) => {
-      handleClose();
-      addGames(values);
-    }
-  });
 
   return (
-    <div>
-      <Dialog open={open} aria-labelledby="scroll-dialog-title" aria-describedby="scroll-dialog-description">
-        <DialogTitle
-          id="scroll-dialog-title"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between'
-          }}
-        >
-          <Typography variant="h6">Add New Games </Typography>
-          <Typography>
-            <ClearIcon onClick={handleClose} style={{ cursor: 'pointer' }} />
-          </Typography>
-        </DialogTitle>
+    <Dialog open={open} maxWidth="md">
+      <DialogTitle style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="h6" style={{ flex: 1, textAlign: 'center' }}>
+          {data ? 'Edit Game' : 'Add New Game'}
+        </Typography>
+        <ClearIcon onClick={handleClose} style={{ cursor: 'pointer' }} />
+      </DialogTitle>
 
-        <DialogContent dividers>
-          <form>
-            <Grid container rowSpacing={3} columnSpacing={{ xs: 0, sm: 5, md: 4 }}>
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>Game Title</FormLabel>
-                <TextField
-                  id="title"
-                  name="title"
-                  size="small"
-                  maxRows={10}
-                  fullWidth
-                  value={formik.values.title}
-                  onChange={formik.handleChange}
-                  error={formik.touched.title && Boolean(formik.errors.title)}
-                  helperText={formik.touched.title && formik.errors.title}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>Image</FormLabel>
-                <TextField
-                  id="image"
-                  name="image"
-                  type="file"
-                  size="small"
-                  fullWidth
-                  InputLabelProps={{
-                    shrink: true
-                  }}
-                  helperText="Image size must be 20 to 30 kb"
-                  onChange={(event) => {
-                    formik.setFieldValue('image', event.currentTarget.files[0]);
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>Start Date</FormLabel>
-                <TextField
-                  id="start_date"
-                  name="start_date"
-                  type="date"
-                  size="small"
-                  fullWidth
-                  value={formik.values.start_date}
-                  onChange={formik.handleChange}
-                  error={formik.touched.start_date && Boolean(formik.errors.start_date)}
-                  helperText={formik.touched.start_date && formik.errors.start_date}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>End Date</FormLabel>
-                <TextField
-                  id="end_date"
-                  name="end_date"
-                  type="date"
-                  size="small"
-                  fullWidth
-                  value={formik.values.end_date}
-                  onChange={formik.handleChange}
-                  error={formik.touched.end_date && Boolean(formik.errors.end_date)}
-                  helperText={formik.touched.end_date && formik.errors.end_date}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>Wining Cost</FormLabel>
-                <TextField
-                  id="winning_cost"
-                  name="winning_cost"
-                  size="small"
-                  type="number"
-                  fullWidth
-                  value={formik.values.winning_cost}
-                  onChange={handleChange}
-                  error={formik.touched.winning_cost && Boolean(formik.errors.winning_cost)}
-                  helperText={formik.touched.winning_cost && formik.errors.winning_cost}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>Enroll Cost</FormLabel>
-                <TextField
-                  id="enroll_cost"
-                  name="enroll_cost"
-                  size="small"
-                  type="number"
-                  fullWidth
-                  value={formik.values.enroll_cost}
-                  onChange={handleChange}
-                  error={formik.touched.enroll_cost && Boolean(formik.errors.enroll_cost)}
-                  helperText={formik.touched.enroll_cost && formik.errors.enroll_cost}
-                />
-              </Grid>
-              <Grid item xs={12} sm={12} md={12}>
-                <FormLabel>Game Description</FormLabel>
-                <TextField
-                  id="description"
-                  name="description"
-                  size="small"
-                  multiline
-                  fullWidth
-                  rows={4}
-                  value={formik.values.description}
-                  onChange={formik.handleChange}
-                  error={formik.touched.description && Boolean(formik.errors.description)}
-                  helperText={formik.touched.description && formik.errors.description}
-                />
-              </Grid>
+      <DialogContent dividers>
+        <form>
+          <Grid container rowSpacing={3} columnSpacing={{ xs: 0, sm: 5, md: 4 }}>
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Game Title</FormLabel>
+              <TextField {...register('title', { required: 'Game Title is required' })} size="small" fullWidth />
             </Grid>
-          </form>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            type="submit"
-            variant="contained"
-            style={{ textTransform: 'capitalize' }}
-            onClick={formik.handleSubmit}
-            // startIcon={<FiSave />}
-          >
-            Save
-          </Button>
-          <Button
-            type="reset"
-            variant="outlined"
-            style={{ textTransform: 'capitalize' }}
-            color="error"
-            onClick={() => {
-              formik.resetForm();
-              handleClose();
-            }}
-          >
-            Cancel
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </div>
+
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Image</FormLabel>
+              <TextField
+                type="file"
+                size="small"
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                helperText="Image size must be 20 to 30 KB"
+                onChange={(e) => setValue('image', e.target.files?.[0])}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Start Date</FormLabel>
+              <TextField type="date" size="small" fullWidth {...register('start_date', { required: 'Start Date is required' })} />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <FormLabel>End Date</FormLabel>
+              <TextField type="date" size="small" fullWidth {...register('end_date', { required: 'End Date is required' })} />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Winning Cost</FormLabel>
+              <TextField size="small" type="number" fullWidth disabled {...register('winning_cost')} />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Enroll Cost</FormLabel>
+              <TextField size="small" type="number" fullWidth {...register('enroll_cost', { required: 'Enroll Cost is required' })} />
+            </Grid>
+
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Winning Price</FormLabel>
+              <TextField size="small" fullWidth {...register('winning_price')} />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Frequency</FormLabel>
+              <Controller
+                name="frequency"
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup {...field} row>
+                    <FormControlLabel value="daily" control={<Radio />} label="Daily" />
+                    <FormControlLabel value="weekly" control={<Radio />} label="Weekly" />
+                  </RadioGroup>
+                )}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <FormLabel>Question</FormLabel>
+              <TextField size="small" fullWidth {...register('questions')} />
+            </Grid>
+
+            <Grid item xs={12}>
+              <FormLabel>Game Description</FormLabel>
+              <TextField size="small" multiline fullWidth rows={4} {...register('description', { required: 'Description is required' })} />
+            </Grid>
+
+            <Grid item xs={12}>
+              <FormLabel>Game Info</FormLabel>
+              <TextField size="small" multiline fullWidth rows={4} {...register('game_info')} />
+            </Grid>
+          </Grid>
+        </form>
+      </DialogContent>
+
+      <DialogActions>
+        <Button variant="contained" onClick={handleSubmit(onSubmit)}>
+          Save
+        </Button>
+        <Button variant="outlined" color="error" onClick={handleClose}>
+          Cancel
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 
