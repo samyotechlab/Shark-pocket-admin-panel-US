@@ -4,10 +4,11 @@ import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
 import Iconify from 'ui-component/iconify';
 import TableStyle from 'ui-component/TableStyle';
-import { getByPostApi, postApi } from 'service/api';
+import { getApi, getByPostApi, postApi } from 'service/api';
 import { useParams } from 'react-router-dom';
 import AddWinningAmount from './AddWinningAmount';
 import ConfirmationModal from 'views/User/ConfirmationModal';
+import RangeModal from './RangeModal';
 
 const LeaderBoard = () => {
   const [leaderBoardData, setLeaderBoardData] = useState([]);
@@ -19,6 +20,9 @@ const LeaderBoard = () => {
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
   const [disabledRows, setDisabledRows] = useState({});
+  const [modalOpen, setModalOpen] = useState(false);
+  const [range, setRange] = useState([]);
+  const [totalUsers, setTotalUsers] = useState(0);
   const { _id } = useParams();
 
   const getAllLeaderBoard = async () => {
@@ -27,6 +31,7 @@ const LeaderBoard = () => {
       const response = await getByPostApi('game_score/byGame', { userId: localStorage.getItem('user_id'), game_id: _id });
       if (response && response.status === 200) {
         setLeaderBoardData(response?.data?.data);
+        setTotalUsers(response?.data?.totalRecords);
       }
       setLoader(false);
     } catch (err) {
@@ -36,6 +41,21 @@ const LeaderBoard = () => {
   useEffect(() => {
     getAllLeaderBoard();
   }, [pageSize, page]);
+
+  const fetchWinningRange = async (id) => {
+    try {
+      const response = await getApi(`api/userWinningRange/${id}`);
+      console.log('response', response?.data);
+      setRange(response?.data?.ranges);
+    } catch (err) {
+      console.log('error', err);
+    }
+  };
+  useEffect(() => {
+    if (_id) {
+      fetchWinningRange(_id);
+    }
+  }, [_id]);
 
   const handleOpen = (data) => {
     setPropsData(data);
@@ -166,7 +186,20 @@ const LeaderBoard = () => {
       />
       <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
         <Typography variant="h4">Deposite Wallet</Typography>
+        <Button variant="contained" onClick={() => setModalOpen(true)}>
+          Select Wining Range
+        </Button>
       </Stack>
+      <div>
+        <RangeModal
+          open={modalOpen}
+          handleClose={() => setModalOpen(false)}
+          totalUsers={totalUsers}
+          apiRanges={range}
+          game_id={_id}
+          getAllLeaderBoard={getAllLeaderBoard}
+        />
+      </div>
       <TableStyle>
         <Box width="100%">
           <Card style={{ height: '600px', paddingTop: '15px' }}>
