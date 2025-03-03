@@ -2,11 +2,11 @@ import { Button, Card, Typography } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
-import Iconify from 'ui-component/iconify';
+// import Iconify from 'ui-component/iconify';
 import TableStyle from 'ui-component/TableStyle';
 import { getByPostApi } from 'service/api';
 import { useParams } from 'react-router-dom';
-import BonusPoint from 'views/GamesRule/BonusPoint';
+// import BonusPoint from 'views/GamesRule/BonusPoint';
 
 const PlayedHistory = () => {
   const [playedHistoryData, setPlayedHistoryData] = useState([]);
@@ -18,6 +18,7 @@ const PlayedHistory = () => {
     try {
       const response = await getByPostApi('game_score/list', { userId: localStorage.getItem('user_id'), game_id: _id });
       if (response && response.status === 200) {
+        console.log('response', response?.data?.data);
         setPlayedHistoryData(response?.data?.data);
       }
       setLoader(false);
@@ -56,11 +57,12 @@ const PlayedHistory = () => {
       flex: 1,
       renderCell: (params) => {
         const wrongSelection = params.row?.wrong_selection_score || [];
-        const bonusPoint = params.row?.bonus_point_score || [];
-        const primeNumber = params.row?.prime_number || [];
-        const doubleDigit = params.row?.double_digit || [];
-        const tripleDigit = params.row?.triple_digit || [];
-        const quadrupleDigit = params.row?.quadruple_digit || [];
+        const bonusPoint = params?.row?.bonus_point_score?.bonusPoints || [];
+        const primeNumber = params?.row?.prime_number || [];
+        const doubleDigit = params?.row?.double_digit || [];
+        const tripleDigit = params?.row?.triple_digit || [];
+        const quadrupleDigit = params?.row?.quadruple_digit || [];
+        const superNumber = params?.row?.super_number?.score || [];
 
         return (
           <div>
@@ -68,6 +70,8 @@ const PlayedHistory = () => {
               <b>Wrong Selection</b>: {wrongSelection || 0}
               <br />
               <b>Bonus Points</b>: {bonusPoint || 0}
+              <br />
+              <b>Super Number</b>: {superNumber || 0}
               <br />
               <b>Prime Number</b>: {primeNumber.score || 0}
               <br />
