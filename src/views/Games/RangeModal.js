@@ -30,8 +30,7 @@ const RangeModal = ({ open, handleClose, totalUsers, apiRanges, game_id, getAllL
   const [initialValues, setInitialValues] = useState({
     ranges: apiRanges || [{ startRange: '', endRange: '', value: '' }]
   });
-  console.log('apiRanges', apiRanges);
-  console.log('initialValues', initialValues);
+
   useEffect(() => {
     if (apiRanges) {
       setInitialValues({ ranges: apiRanges });
@@ -39,10 +38,8 @@ const RangeModal = ({ open, handleClose, totalUsers, apiRanges, game_id, getAllL
   }, [apiRanges]);
 
   const handleSubmit = async (values) => {
-    console.log('Submitted Ranges:', values);
     try {
       const response = await postApi('api/userWinningRange/add', { game_id: game_id, ranges: values.ranges });
-      console.log('Response:', response);
       if (response && response.status == 201) {
         getAllLeaderBoard();
       }

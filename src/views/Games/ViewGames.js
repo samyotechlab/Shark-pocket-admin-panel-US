@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
-
 import { Container, Box, Card, Grid, Button } from '@mui/material';
 import Tab from '@mui/material/Tab';
 import TabContext from '@mui/lab/TabContext';
@@ -9,7 +8,6 @@ import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
 import TableStyle from '../../ui-component/TableStyle';
 import { getApi } from 'service/api';
-
 import Tickets from './Tickets';
 import PurcahseHistory from './PurchaseHistory';
 import PlayedHistory from './PlayedHistory';

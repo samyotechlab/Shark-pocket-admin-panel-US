@@ -24,6 +24,8 @@ const ViewGame = Loadable(lazy(() => import('views/Games/ViewGames')));
 const GameRule = Loadable(lazy(() => import('views/GamesRule')));
 const TaxInvoice = Loadable(lazy(() => import('views/TaxInvoice')));
 const Logout = Loadable(lazy(() => import('layout/MainLayout/Logout/Logout')));
+const AadharVerificationRequest = Loadable(lazy(() => import('views/AadharRequest/AadharVerificationRequest')));
+const PanVerificationRequest = Loadable(lazy(() => import('views/PanRequest/PanRequest')));
 
 // ==============================|| MAIN ROUTING ||============================== //
 
@@ -131,6 +133,24 @@ const MainRoutes = {
         {
           path: 'withdrawrequest',
           element: <WithDrawRequest />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
+          path: 'aadharRequest',
+          element: <AadharVerificationRequest />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
+          path: 'panRequest',
+          element: <PanVerificationRequest />
         }
       ]
     },

@@ -5122,50 +5122,70 @@ const dashboard = {
     url: '/dashboard/banner',
     icon: icons.IconMountain,
     breadcrumbs: false
-  }, {
+  },
+   {
     id: '05',
     title: 'Withdraw Request',
     type: 'item',
     url: '/dashboard/withdrawrequest',
     icon: icons.IconSend,
     breadcrumbs: false
-  }, {
+  },
+  {
     id: '06',
+    title: 'Aadhar Verification Request',
+    type: 'item',
+    url: '/dashboard/aadharRequest',
+    icon: icons.IconSend,
+    breadcrumbs: false
+  },
+
+  {
+    id: '07',
+    title: 'Pan Verification Request',
+    type: 'item',
+    url: '/dashboard/panRequest',
+    icon: icons.IconSend,
+    breadcrumbs: false
+  },
+  
+  {
+    id: '08',
     title: 'Reports',
     type: 'item',
     url: '/dashboard/reports',
     icon: icons.IconReportSearch,
     breadcrumbs: false
   }, {
-    id: '07',
+    id: '09',
     title: 'States',
     type: 'item',
     url: '/dashboard/states',
     icon: icons.IconNotebook,
     breadcrumbs: false
   }, {
-    id: '08',
+    id: '10',
     title: 'Broadcast',
     type: 'item',
     url: '/dashboard/broadcast',
     icon: icons.IconBell,
     breadcrumbs: false
   }, {
-    id: '09',
+    id: '11',
     title: 'Help & Support',
     type: 'item',
     url: '/dashboard/helpsupport',
     icon: icons.IconHelp,
     breadcrumbs: false
   }, {
-    id: '10',
+    id: '12',
     title: 'Game Rules',
     type: 'item',
     url: '/dashboard/gamerules',
     icon: icons.IconHelp,
     breadcrumbs: false
   }, {
-    id: '11',
+    id: '13',
     title: 'Log out',
     type: 'item',
     url: '/dashboard/logout',

@@ -185,7 +185,7 @@ const LeaderBoard = () => {
         getAllLeaderBoard={getAllLeaderBoard}
       />
       <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-        <Typography variant="h4">Deposite Wallet</Typography>
+        <Typography variant="h4">Leader Board</Typography>
         <Button variant="contained" onClick={() => setModalOpen(true)}>
           Select Wining Range
         </Button>

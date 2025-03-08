@@ -109,7 +109,25 @@ const dashboard = {
     //   breadcrumbs: false
     // },
     {
+      id: '06',
+      title: 'Aadhar  Request',
+      type: 'item',
+      url: '/dashboard/aadharRequest',
+      icon: icons.IconSend,
+      breadcrumbs: false
+    },
+  
+    {
       id: '07',
+      title: 'Pan  Request',
+      type: 'item',
+      url: '/dashboard/panRequest',
+      icon: icons.IconSend,
+      breadcrumbs: false
+    },
+    
+    {
+      id: '08',
       title: 'States',
       type: 'item',
       url: '/dashboard/states',
@@ -117,7 +135,7 @@ const dashboard = {
       breadcrumbs: false
     },
     {
-      id: '08',
+      id: '09',
       title: 'Notification',
       type: 'item',
       url: '/dashboard/broadcast',
@@ -125,7 +143,7 @@ const dashboard = {
       breadcrumbs: false
     },
     {
-      id: '09',
+      id: '10',
       title: 'Help & Support',
       type: 'item',
       url: '/dashboard/helpsupport',
@@ -133,7 +151,7 @@ const dashboard = {
       breadcrumbs: false
     },
     {
-      id: '10',
+      id: '11',
       title: 'Game Rules',
       type: 'item',
       url: '/dashboard/gamerules',
@@ -141,7 +159,7 @@ const dashboard = {
       breadcrumbs: false
     },
     {
-      id: '11',
+      id: '12',
       title: 'Tax Invoice',
       type: 'item',
       url: '/dashboard/taxinvoice',
@@ -149,7 +167,7 @@ const dashboard = {
       breadcrumbs: false
     },
     {
-      id: '12',
+      id: '13',
       title: 'Log out',
       type: 'item',
       url: '/dashboard/logout',
