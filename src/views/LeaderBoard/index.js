@@ -88,6 +88,9 @@ const LeaderBoard = () => {
         return (
           <div>
             <p>
+              <b>Wrong Selection</b>: {wrongSelection || 0}
+              <br />
+              <b>Prime Number</b>: {primeNumber.score || 0}
               <br />
               <b>Wrong Selection</b>: {wrongSelection?.toFixed(2) || 0}
               <br />

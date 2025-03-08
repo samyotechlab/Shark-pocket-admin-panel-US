@@ -14,8 +14,9 @@ import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { toast } from 'react-toastify';
 import Palette from '../../ui-component/ThemePalette';
-import { postApi } from 'service/api';
+import { encryptionPostApi, postApi } from 'service/api';
 import ConfirmationModal from 'views/User/ConfirmationModal';
+import { encryptData } from 'utils/encryptData';
 
 const ApprovedRequest = (props) => {
   const { open, handleClose, data, getWithDrawRequest, setSendRequest } = props;
@@ -43,8 +44,13 @@ const ApprovedRequest = (props) => {
   // add Lead api
   const approvedRequest = async (values) => {
     const data = values;
-    const response = await postApi('withdraw_request/approve', data);
-    getWithDrawRequest();
+    const key = 'sharkpocketdevelopedbysamyoindoreteam'
+    console.log("key=====>", key)
+    const encryptedData = encryptData(key, data)
+    console.log("encryptData=====>", encryptedData)
+    const response = await encryptionPostApi('withdraw_request/approve', data);
+    console.log("response",response)
+    // getWithDrawRequest();
   };
 
   // formik
