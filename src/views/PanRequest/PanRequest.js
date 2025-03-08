@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { Box, Modal, Typography, Switch, Card, CardMedia, CardContent, Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { useEffect } from 'react';
+import { getApi } from 'service/api';
 
 const PanVerificationRequest = () => {
   const [rows, setRows] = useState([
@@ -22,7 +24,9 @@ const PanVerificationRequest = () => {
       verified: true
     }
   ]);
-
+  const [panCardList, setPanCardList] = useState([])
+  const [loader, setLoader] = useState(false);
+  const [total, setTotal] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState(null);
@@ -35,9 +39,9 @@ const PanVerificationRequest = () => {
   };
 
   const handleConfirm = () => {
-    setRows((prevRows) =>
+    setPanCardList((prevRows) =>
       prevRows.map((row) =>
-        row.id === selectedRowId ? { ...row, verified: newVerifiedStatus } : row
+        row._id === selectedRowId ? { ...row, status: newVerifiedStatus } : row
       )
     );
     setConfirmationModalOpen(false);
@@ -47,11 +51,41 @@ const PanVerificationRequest = () => {
     setConfirmationModalOpen(false);
   };
 
+  const getAadharList = async () => {
+    setLoader(true);
+    try {
+      const response = await getApi('documents/panList', { id: localStorage.getItem('id') });
+      console.log('response of aadhar List ', response)
+      if (response && response.status === 200) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        setPanCardList(response?.data?.data);
+        setTotal(response?.data?.totalRecords);
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    } finally {
+      setLoader(false);
+    }
+  };
+  useEffect(() => {
+    getAadharList();
+  }, []);
+
+
   const columns = [
-    { field: 'sno', headerName: 'S.No', flex: 0.5 },
+    {
+      field: '#',
+      headerName: 'S.no',
+      cellClassName: 'name-column--cell--capitalize',
+      flex: 0.5,
+      valueGetter: (params) => {
+        const index = panCardList?.indexOf(params?.row);
+        return index + 1 < 10 ? `0${index + 1}` : index + 1;
+      }
+    },
     { field: 'mobile', headerName: 'Mobile Number', flex: 1 },
     {
-      field: 'frontImage',
+      field: 'pan_card',
       headerName: 'Pan Image',
       flex: 1,
       renderCell: (params) => (
@@ -67,18 +101,19 @@ const PanVerificationRequest = () => {
           }}
           onClick={() => setSelectedImage(params.value)}
         >
-          <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%',objectFit:"contain" }} />
+          <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: "contain" }} />
         </Card>
       )
     },
     {
-      field: 'verified',
+      field: 'status',
       headerName: 'Verification Status',
       flex: 1.5,
       renderCell: (params) => (
+        // console.log('params===== > ',params)
         <Switch
-          checked={params.value}
-          onChange={(event) => handleVerificationChange(params.id, event.target.checked)}
+          checked={params.value === 1} 
+          onChange={(event) => handleVerificationChange(params.id,event.target.checked ? 1 : 0)}
           color="primary"
         />
       )
@@ -93,9 +128,9 @@ const PanVerificationRequest = () => {
 
       <Box sx={{ height: 'auto', width: '100%', backgroundColor: 'white', borderRadius: '8px', boxShadow: 1 }}>
         <DataGrid
-          rows={rows}
+          rows={panCardList}
           columns={columns}
-          getRowId={(row) => row.id}
+          getRowId={(row) => row._id}
           slots={{ toolbar: GridToolbar }}
           slotProps={{ toolbar: { showQuickFilter: true } }}
           paginationMode="client"

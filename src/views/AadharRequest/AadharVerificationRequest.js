@@ -16,31 +16,38 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import VerificationFormDialog from './VerificationFormDialog';
+import { getApi } from 'service/api';
+import { useEffect } from 'react';
 
 const AadharVerificationRequest = () => {
-  const [rows, setRows] = useState([
-    {
-      id: 1,
-      sno: '01',
-      mobile: '9876543210',
-      frontImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      backImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      verified: false
-    },
-    {
-      id: 2,
-      sno: '02',
-      mobile: '9123456789',
-      frontImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      backImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      verified: true
-    }
-  ]);
-
+  const [aadharList,setAadharList] = useState([])
+  const [loader, setLoader] = useState(false);
+  const [total, setTotal] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState(null);
   const [newVerifiedStatus, setNewVerifiedStatus] = useState(null);
+
+
+  const getAadharList = async () => {
+    setLoader(true);
+    try {
+      const response = await getApi('documents/aadharList', { id: localStorage.getItem('id') });
+      console.log('response of aadhar List ',response)
+      if (response && response.status === 200) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        setAadharList(response?.data?.data);
+        setTotal(response?.data?.totalRecords);
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    } finally {
+      setLoader(false);
+    }
+  };
+  useEffect(() => {
+    getAadharList();
+  }, []);
 
   const handleVerificationChange = (id, newVerifiedStatus) => {
     setSelectedRowId(id);
@@ -58,10 +65,19 @@ const AadharVerificationRequest = () => {
   };
 
   const columns = [
-    { field: 'sno', headerName: 'S.No', flex: 0.5 },
+    {
+      field: '#',
+      headerName: 'S.no',
+      cellClassName: 'name-column--cell--capitalize',
+      flex: 0.5,
+      valueGetter: (params) => {
+        const index = aadharList?.indexOf(params?.row);
+        return index + 1 < 10 ? `0${index + 1}` : index + 1;
+      }
+    },
     { field: 'mobile', headerName: 'Mobile Number', flex: 1 },
     {
-      field: 'frontImage',
+      field: 'aadhar_front_url',
       headerName: 'Front Image',
       flex: 1,
       renderCell: (params) => (
@@ -82,7 +98,7 @@ const AadharVerificationRequest = () => {
       )
     },
     {
-      field: 'backImage',
+      field: 'aadhar_back_url',
       headerName: 'Back Image',
       flex: 1,
       renderCell: (params) => (
@@ -103,7 +119,7 @@ const AadharVerificationRequest = () => {
       )
     },
     {
-      field: 'verified',
+      status: 'status',
       headerName: 'Verification Status',
       flex: 1.5,
       renderCell: (params) => (
@@ -120,9 +136,9 @@ const AadharVerificationRequest = () => {
 
       <Box sx={{ height: 'auto', width: '100%', backgroundColor: 'white', borderRadius: '8px', boxShadow: 1 }}>
         <DataGrid
-          rows={rows}
+          rows={aadharList}
           columns={columns}
-          getRowId={(row) => row.id}
+          getRowId={(row) => row._id}
           slots={{ toolbar: GridToolbar }}
           slotProps={{ toolbar: { showQuickFilter: true } }}
           paginationMode="client"

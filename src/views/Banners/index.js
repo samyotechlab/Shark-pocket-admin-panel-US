@@ -62,7 +62,7 @@ const Banners = () => {
       }
     },
     {
-      field: 'banner',
+      field: 'bannerUrl',
       headerName: 'Banners',
       flex: 1,
       cellClassName: 'name-column--cell--capitalize',

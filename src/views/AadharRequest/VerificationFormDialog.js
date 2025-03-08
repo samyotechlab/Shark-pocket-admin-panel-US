@@ -12,8 +12,13 @@ import {
   Box,
   Typography
 } from '@mui/material';
+import { useState } from 'react';
+import { useEffect } from 'react';
+import { getApi } from 'service/api';
 
 const VerificationFormDialog = ({ open, onClose, onSubmit }) => {
+  const [states, setStates] = useState([]);
+  const [loader, setLoader] = useState(false)
   const {
     control,
     handleSubmit,
@@ -30,6 +35,27 @@ const VerificationFormDialog = ({ open, onClose, onSubmit }) => {
       aadhaar: ''
     }
   });
+
+
+  const getStates = async () => {
+    setLoader(true);
+    try {
+      const response = await getApi('state/list', { user_id: localStorage.getItem('user_id') });
+      if (response && response.status === 200) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const filteredData = response.data.data.filter(item => item.status === 1);
+        setStates(filteredData);
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    } finally {
+      setLoader(false);
+    }
+  };
+
+  useEffect(() => {
+    getStates();
+  }, []);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" bo>
@@ -75,10 +101,25 @@ const VerificationFormDialog = ({ open, onClose, onSubmit }) => {
                 control={control}
                 rules={{ required: 'State is required' }}
                 render={({ field }) => (
-                  <TextField {...field} label="State" fullWidth margin="normal" error={!!errors.state} helperText={errors.state?.message} />
+                  <TextField
+                    {...field}
+                    label="State"
+                    select
+                    fullWidth
+                    margin="normal"
+                    error={!!errors.state}
+                    helperText={errors.state?.message}
+                  >
+                    {states.map((option) => (
+                      <MenuItem key={option.name} value={option.name}>
+                        {option.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
                 )}
               />
             </Grid>
+
             <Grid item xs={6}>
               <Controller
                 name="gender"
