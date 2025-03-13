@@ -1,29 +1,25 @@
 import React, { useState } from 'react';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import { Box, Modal, Typography, Switch, Card, CardMedia, CardContent, Button, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import {
+  Box,
+  Modal,
+  Typography,
+  Switch,
+  Card,
+  CardMedia,
+  CardContent,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
+} from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useEffect } from 'react';
 import { getApi } from 'service/api';
+import PanVerificationFormDialog from './PanVerificationFormDialog';
 
 const PanVerificationRequest = () => {
-  const [rows, setRows] = useState([
-    {
-      id: 1,
-      sno: '01',
-      mobile: '9876543210',
-      frontImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      backImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      verified: false
-    },
-    {
-      id: 2,
-      sno: '02',
-      mobile: '9123456789',
-      frontImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      backImage: 'https://api.sharkpocketinfra.in/public/uploads/banner/banner-1737961452130.jpg',
-      verified: true
-    }
-  ]);
   const [panCardList, setPanCardList] = useState([])
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
@@ -44,6 +40,7 @@ const PanVerificationRequest = () => {
         row._id === selectedRowId ? { ...row, status: newVerifiedStatus } : row
       )
     );
+    setRows((prevRows) => prevRows.map((row) => (row.id === selectedRowId ? { ...row, verified: newVerifiedStatus } : row)));
     setConfirmationModalOpen(false);
   };
 
@@ -159,10 +156,7 @@ const PanVerificationRequest = () => {
             outline: 'none'
           }}
         >
-          <Button
-            sx={{ position: 'absolute', top: 8, right: 8, color: 'gray' }}
-            onClick={() => setSelectedImage(null)}
-          >
+          <Button sx={{ position: 'absolute', top: 8, right: 8, color: 'gray' }} onClick={() => setSelectedImage(null)}>
             <CloseIcon />
           </Button>
           <Card>
@@ -175,23 +169,7 @@ const PanVerificationRequest = () => {
           </Card>
         </Box>
       </Modal>
-
-      <Dialog open={confirmationModalOpen} onClose={handleCancel}>
-        <DialogTitle>Confirm Verification Status Change</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Are you sure you want to change the verification status?
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCancel} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={handleConfirm} color="primary" autoFocus>
-            Confirm
-          </Button>
-        </DialogActions>
-      </Dialog>
+        <PanVerificationFormDialog open={confirmationModalOpen} onClose={handleCancel} />
     </>
   );
 };

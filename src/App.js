@@ -18,7 +18,7 @@ import AuthLogin3 from './views/pages/authentication/authentication3/Login3';
 import SignUp from './views/pages/authentication/authentication3/Register3';
 import { useEffect } from 'react';
 
-// ==============================|| APP ||============================== //
+// ==============================|| APP |y|============================== //
 
 const App = () => {
   const customization = useSelector((state) => state.customization);

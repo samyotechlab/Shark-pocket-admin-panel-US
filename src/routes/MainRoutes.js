@@ -3,6 +3,9 @@ import { lazy } from 'react';
 // project imports
 import MainLayout from 'layout/MainLayout';
 import Loadable from 'ui-component/Loadable';
+import BankVerificationRequest from 'views/BankVerificationRequest/BankVerificationRequest';
+import BankVerificationDetails from 'views/BankVerificationRequest/BankVerificationDetail';
+import MasterReasons from 'views/VerificationFailReasons/MasterReasons';
 
 // dashboard routing
 const DashboardDefault = Loadable(lazy(() => import('views/dashboard/Default')));
@@ -26,6 +29,8 @@ const TaxInvoice = Loadable(lazy(() => import('views/TaxInvoice')));
 const Logout = Loadable(lazy(() => import('layout/MainLayout/Logout/Logout')));
 const AadharVerificationRequest = Loadable(lazy(() => import('views/AadharRequest/AadharVerificationRequest')));
 const PanVerificationRequest = Loadable(lazy(() => import('views/PanRequest/PanRequest')));
+const BankDetailsVerificationFail = Loadable(lazy(() => import('views/VerificationFailReasons/BankDetailsVerificationFail')));
+
 
 // ==============================|| MAIN ROUTING ||============================== //
 
@@ -158,6 +163,24 @@ const MainRoutes = {
       path: 'dashboard',
       children: [
         {
+          path: 'bankeVerificationRequest',
+          element: <BankVerificationRequest />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
+          path: 'bankeVerificationRequest/viewRequest/',
+          element: <BankVerificationDetails />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
           path: 'broadcast',
           element: <Notification />
         }
@@ -196,6 +219,15 @@ const MainRoutes = {
         {
           path: 'gamerules',
           element: <GameRule />
+        }
+      ]
+    },
+    {
+      path: 'dashboard',
+      children: [
+        {
+          path: 'masterReasons',
+          element: <MasterReasons />
         }
       ]
     },

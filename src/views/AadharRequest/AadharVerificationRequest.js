@@ -20,20 +20,21 @@ import { getApi } from 'service/api';
 import { useEffect } from 'react';
 
 const AadharVerificationRequest = () => {
-  const [aadharList,setAadharList] = useState([])
+  const [aadharList, setAadharList] = useState([]);
+  const [aadharData, setAadharData] = useState({});
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState(null);
   const [newVerifiedStatus, setNewVerifiedStatus] = useState(null);
-
+  const [loading, setLoading] = useState(false);
 
   const getAadharList = async () => {
     setLoader(true);
     try {
       const response = await getApi('documents/aadharList', { id: localStorage.getItem('id') });
-      console.log('response of aadhar List ',response)
+      console.log('response of aadhar List ', response);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setAadharList(response?.data?.data);
@@ -49,10 +50,12 @@ const AadharVerificationRequest = () => {
     getAadharList();
   }, []);
 
-  const handleVerificationChange = (id, newVerifiedStatus) => {
+  const handleVerificationChange = (id, newVerifiedStatus, row) => {
+    console.log('id', id);
     setSelectedRowId(id);
     setNewVerifiedStatus(newVerifiedStatus);
     setConfirmationModalOpen(true);
+    setAadharData(row);
   };
 
   const handleConfirm = () => {
@@ -119,11 +122,16 @@ const AadharVerificationRequest = () => {
       )
     },
     {
-      status: 'status',
+      field: 'status',
       headerName: 'Verification Status',
       flex: 1.5,
       renderCell: (params) => (
-        <Switch checked={params.value} onChange={(event) => handleVerificationChange(params.id, event.target.checked)} color="primary" />
+        <Switch
+          checked={params.value == 1}
+          onChange={(event) => handleVerificationChange(params.id, event.target.checked, params.row)}
+          color="primary"
+          disabled={params.value == 1}
+        />
       )
     }
   ];
@@ -142,6 +150,7 @@ const AadharVerificationRequest = () => {
           slots={{ toolbar: GridToolbar }}
           slotProps={{ toolbar: { showQuickFilter: true } }}
           paginationMode="client"
+          loading={loader}
           style={{
             minWidth: '800px'
           }}
@@ -180,23 +189,8 @@ const AadharVerificationRequest = () => {
           </Card>
         </Box>
       </Modal>
-{/* 
-      <Dialog open={confirmationModalOpen} onClose={handleCancel}>
-        <DialogTitle>Confirm Verification Status Change</DialogTitle>
-        <DialogContent>
-          <Typography>Are you sure you want to change the verification status?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCancel} color="primary">
-            Cancel
-          </Button>
-          <Button onClick={handleConfirm} color="primary" autoFocus>
-            Confirm
-          </Button>
-        </DialogActions>
-      </Dialog> */}
 
-      <VerificationFormDialog open={confirmationModalOpen} onClose={handleCancel}  />
+      <VerificationFormDialog open={confirmationModalOpen} onClose={handleCancel} aadharData={aadharData} getAadharList={getAadharList} />
     </>
   );
 };
