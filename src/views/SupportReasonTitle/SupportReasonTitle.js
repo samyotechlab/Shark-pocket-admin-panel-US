@@ -31,6 +31,9 @@ const SupportReasonTitle = () => {
   const handleOpenDialog = (mode, index = null) => {
     setDialogMode(mode);
     setOpenDialog(true);
+    if(mode=="add"){
+      setSelectedRow({});
+    }
   };
 
   const getReasonData = async () => {

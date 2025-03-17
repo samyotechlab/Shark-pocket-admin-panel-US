@@ -17,6 +17,9 @@ const BankDetailsVerificationFail = () => {
     setDialogMode(mode);
     setEditIndex(index);
     setOpenDialog(true);
+    if(mode=="add"){
+      setSelectedRow({});
+    }
   };
 
   const getReasonData = async () => {
