@@ -63,12 +63,13 @@ const GamePlayedHistory = () => {
       flex: 1.5,
       renderCell: (params) => {
         const wrongSelection = params.row?.wrong_selection_score || {};
-        const bonus_point_score = params.row?.bonus_point_score || {};
+        const bonus_point_score = params.row?.bonus_point_score?.bonusPoints || {};
         const primeNumber = params.row?.prime_number || {};
         const doubleDigit = params.row?.double_digit || {};
         const tripleDigit = params.row?.triple_digit || {};
         const quadruple_digit = params.row?.quadruple_digit || {};
-        const super_number = params.row?.super_number || {};
+        const super_number = params?.row?.super_number?.score || {};
+        console.log('params---->', params)
 
         return (
           <div>
@@ -77,15 +78,15 @@ const GamePlayedHistory = () => {
               <br />
               <b>Bonus Point</b>: {bonus_point_score || 0}
               <br />
-              <b>Prime Number</b>: {primeNumber.score || 0}
+              <b>Prime Number</b>: {primeNumber?.score || 0}
               <br />
-              <b>Double Digits</b>: {doubleDigit.score || 0}
+              <b>Double Digits</b>: {doubleDigit?.score || 0}
               <br />
-              <b>Triple Digits</b>: {tripleDigit.score || 0}
+              <b>Triple Digits</b>: {tripleDigit?.score || 0}
               <br />
-              <b>Quadraple Digits</b>: {quadruple_digit.score || 0}
+              <b>Quadraple Digits</b>: {quadruple_digit?.score || 0}
               <br />
-              <b>Super Number</b>: {super_number.score || 0}
+              <b>Super Number</b>: {super_number || 0}
               <br />
             </p>
           </div>

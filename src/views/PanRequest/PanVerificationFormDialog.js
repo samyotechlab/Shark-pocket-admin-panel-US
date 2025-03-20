@@ -1,8 +1,9 @@
 import React from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField, Button, Box, Typography } from '@mui/material';
+import { postApi } from 'service/api';
 
-const PanVerificationFormDialog = ({ open, onClose }) => {
+const PanVerificationFormDialog = ({ open, onClose,selectedRowId,getAadharList }) => {
   const {
     control,
     handleSubmit,
@@ -22,10 +23,11 @@ const PanVerificationFormDialog = ({ open, onClose }) => {
   const onSubmit = async (values) => {
     const obj = {
       name: values.name,
-      mobile: values.pan
+      mobile: values.pan,
+      user_id: selectedRowId
     };
 
-    const result = await postApi('api/manualAadharVerification', obj);
+    const result = await postApi('api/manualPanVerification', obj);
 
     getAadharList();
     handleClose();
@@ -73,10 +75,10 @@ const PanVerificationFormDialog = ({ open, onClose }) => {
               control={control}
               rules={{
                 required: 'Name is required',
-                pattern: {
-                  value: /^[A-Z]$/,
-                  message: 'Invalid Name'
-                }
+                // pattern: {
+                //   value: /^[A-Z]$/,
+                //   message: 'Invalid Name'
+                // }
               }}
               render={({ field }) => (
                 <TextField

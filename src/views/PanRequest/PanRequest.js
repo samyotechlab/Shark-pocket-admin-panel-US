@@ -20,7 +20,7 @@ import { getApi } from 'service/api';
 import PanVerificationFormDialog from './PanVerificationFormDialog';
 
 const PanVerificationRequest = () => {
-  const [panCardList, setPanCardList] = useState([])
+  const [panCardList, setPanCardList] = useState([]);
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -35,11 +35,7 @@ const PanVerificationRequest = () => {
   };
 
   const handleConfirm = () => {
-    setPanCardList((prevRows) =>
-      prevRows.map((row) =>
-        row._id === selectedRowId ? { ...row, status: newVerifiedStatus } : row
-      )
-    );
+    setPanCardList((prevRows) => prevRows.map((row) => (row._id === selectedRowId ? { ...row, status: newVerifiedStatus } : row)));
     setRows((prevRows) => prevRows.map((row) => (row.id === selectedRowId ? { ...row, verified: newVerifiedStatus } : row)));
     setConfirmationModalOpen(false);
   };
@@ -52,7 +48,7 @@ const PanVerificationRequest = () => {
     setLoader(true);
     try {
       const response = await getApi('documents/panList', { id: localStorage.getItem('id') });
-      console.log('response of aadhar List ', response)
+      console.log('response of aadhar List ', response);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setPanCardList(response?.data?.data);
@@ -67,7 +63,6 @@ const PanVerificationRequest = () => {
   useEffect(() => {
     getAadharList();
   }, []);
-
 
   const columns = [
     {
@@ -98,7 +93,7 @@ const PanVerificationRequest = () => {
           }}
           onClick={() => setSelectedImage(params.value)}
         >
-          <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: "contain" }} />
+          <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         </Card>
       )
     },
@@ -107,12 +102,13 @@ const PanVerificationRequest = () => {
       headerName: 'Verification Status',
       flex: 1.5,
       renderCell: (params) => (
-        // console.log('params===== > ',params)
-        <Switch
-          checked={params.value === 1} 
-          onChange={(event) => handleVerificationChange(params.id,event.target.checked ? 1 : 0)}
-          color="primary"
-        />
+        <>
+          <Switch
+            checked={params.value === 1}
+            onChange={(event) => handleVerificationChange(params?.row?.user_id, event.target.checked ? 1 : 0)}
+            color="primary"
+          />
+        </>
       )
     }
   ];
@@ -169,7 +165,7 @@ const PanVerificationRequest = () => {
           </Card>
         </Box>
       </Modal>
-        <PanVerificationFormDialog open={confirmationModalOpen} onClose={handleCancel} />
+      <PanVerificationFormDialog open={confirmationModalOpen} onClose={handleCancel} selectedRowId={selectedRowId} getAadharList={getAadharList} />
     </>
   );
 };
