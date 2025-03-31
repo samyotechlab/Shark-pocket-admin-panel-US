@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useState, useEffect } from 'react';
+import {  useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
   Button,
@@ -13,14 +13,20 @@ import {
   FormLabel,
   RadioGroup,
   FormControlLabel,
-  Radio
+  Radio,
+  Box
 } from '@mui/material';
 import ClearIcon from '@mui/icons-material/Clear';
-import { toast } from 'react-toastify';
 import { postApi } from 'service/api';
 
 const formatDate = (dateString) => {
   if (!dateString) return '';
+
+  if (dateString.includes('-') && dateString.split('-')[2].length === 4) {
+    const [day, month, year] = dateString.split('-');
+    return `${year}-${month}-${day}`;
+  }
+
   const date = new Date(dateString);
   return isNaN(date.getTime()) ? dateString : date.toISOString().split('T')[0];
 };
@@ -40,7 +46,7 @@ const AddGames = (props) => {
       image: null,
       winning_price: '',
       game_info: '',
-      frequency: 'weekly', 
+      frequency: 'weekly',
       questions: ''
     }
   });
@@ -81,7 +87,7 @@ const AddGames = (props) => {
   return (
     <Dialog open={open} maxWidth="md">
       <DialogTitle style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h6" style={{ flex: 1, textAlign: 'center' }}>
+        <Typography variant="h3" style={{ flex: 1, textAlign: 'center' }}>
           {data ? 'Edit Game' : 'Add New Game'}
         </Typography>
         <ClearIcon onClick={handleClose} style={{ cursor: 'pointer' }} />
@@ -163,12 +169,14 @@ const AddGames = (props) => {
       </DialogContent>
 
       <DialogActions>
-        <Button variant="contained" onClick={handleSubmit(onSubmit)}>
-          Save
-        </Button>
-        <Button variant="outlined" color="error" onClick={handleClose}>
-          Cancel
-        </Button>
+        <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', margin: '0 auto', gap: '10px' }}>
+          <Button variant="contained" onClick={handleSubmit(onSubmit)}>
+            Save
+          </Button>
+          <Button variant="outlined" color="error" onClick={handleClose}>
+            Cancel
+          </Button>
+        </Box>
       </DialogActions>
     </Dialog>
   );

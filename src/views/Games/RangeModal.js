@@ -13,14 +13,16 @@ const RangeModal = ({ open, handleClose, totalUsers, apiRanges, game_id, getAllL
           startRange: Yup.number()
             .required('Start Range is required')
             .min(1, 'Start range must be at least 1')
-            .test('lessThanEnd', 'Start range must be less than end range', function (value) {
-              return value < this.parent.endRange;
+            .test('lessThanEnd', 'Start range must be less than or equal to end range', function (value) {
+              return value <= this.parent.endRange;
             })
             .max(totalUsers, `Start range must be less than ${totalUsers}`),
+
           endRange: Yup.number()
             .required('End Range is required')
-            .moreThan(Yup.ref('startRange'), 'End range must be greater than start range')
+            .min(Yup.ref('startRange'), 'End range must be equal to or greater than start range')
             .max(totalUsers, `End range must be less than ${totalUsers}`),
+
           value: Yup.string().required('Value is required')
         })
       )

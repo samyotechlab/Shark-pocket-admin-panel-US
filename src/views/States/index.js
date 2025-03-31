@@ -41,14 +41,19 @@ const States = () => {
   }, [page, pageSize]);
 
   const statusUser = async (data, status) => {
+    console.log('row dataaaaaa----->', data);
     const Data = { data, status };
     setOpenConfirmation(true);
     setPropsData(Data);
     setMessage('Do you really want to change the status of state');
   };
 
+  // console.log("propsData", propsData);
+
   const handleConfirm = async () => {
-    const response = await postApi('state/status', { status: propsData.status, _id: propsData.data._id });
+    console.log('propsData dataaaaaa----->', propsData);
+
+    const response = await postApi('state/status', { status: propsData.status, _id: propsData.data._id, state: propsData?.data?.name });
     if (response.data) {
       getStates();
     }
