@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 // @mui
-import { Stack, Button, Container, Typography, Box, Card, IconButton } from '@mui/material';
+import { Stack, Button, Container, Typography, Box, Card, IconButton, Chip, Tooltip } from '@mui/material';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import TableStyle from '../../ui-component/TableStyle';
 import { getByPostApi, postApi } from 'service/api';
@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ViewIcon from '@mui/icons-material/Visibility';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
+import { NotificationAdd } from '@mui/icons-material';
 
 const User = () => {
   const [userData, setUserData] = useState([]);
@@ -58,6 +59,22 @@ const User = () => {
     setMessage(`Are you sure you want to delete this ${data.name} user?`);
   };
 
+  const handleGenerateRayzorpayContact = async (data) => {
+    const { name, mobile, _id } = data;
+    const payload = {
+      name,
+      mobileNumber: mobile,
+      user_id: _id
+    };
+    console.log('data', payload);
+    try {
+      const response = await postApi('user/generateRazorPayContactId', payload);
+      console.log('response', response);
+      getAllUser();
+    } catch (error) {
+      console.log('Create contact id error', error);
+    }
+  };
   const handleConfirm = async () => {
     const response = await postApi('userDelete', { user_id: localStorage.getItem('user_id'), _id: selectedData._id });
     if (response.data) {
@@ -87,17 +104,54 @@ const User = () => {
       headerName: 'Phone Number',
       flex: 1
     },
+
     {
-      field: 'sendNotification',
-      headerName: 'Send Notification',
+      field: 'razorpay_contact_id',
+      headerName: 'Razorpay Contact ID',
       flex: 1,
       cellClassName: 'name-column--cell--capitalize',
       renderCell: (params) => (
-        <Button variant="contained" color="primary" size="small" onClick={() => handleOpenNotification(params?.row)}>
-          notification
-        </Button>
+        <Chip
+          label={params?.row?.razorpay_contact_id ? params?.row?.razorpay_contact_id : 'N/A'}
+          variant="outlined"
+          color={params?.row?.razorpay_contact_id ? 'primary' : 'error'}
+          size="small"
+          // onClick={() => handleViewUser(params?.row)}
+        />
       )
     },
+    {
+      field: 'generateRazorpayContact',
+      headerName: 'Generate Razorpay Contact',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize',
+      renderCell: (params) => (
+        <Tooltip title={!params?.row?.is_aadhar_verified ? 'Aadhar Not verified' : 'Generate Razorpay Contact Id'} arrow>
+          <>
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              onClick={() => handleGenerateRayzorpayContact(params?.row)}
+              disabled={params?.row?.razorpay_contact_id || !params?.row?.is_aadhar_verified}
+            >
+              Generate Contact Id
+            </Button>
+          </>
+        </Tooltip>
+      )
+    },
+    // {
+    //   field: 'sendNotification',
+    //   headerName: 'Send Notification',
+    //   flex: 1,
+    //   cellClassName: 'name-column--cell--capitalize',
+    //   renderCell: (params) => (
+    //     <Button variant="contained" color="primary" size="small" onClick={() => handleOpenNotification(params?.row)}>
+    //       notification
+    //     </Button>
+    //   )
+    // },
     {
       field: 'action',
       headerName: 'Action',
@@ -110,6 +164,9 @@ const User = () => {
           </IconButton>
           <IconButton title="View" color="info" onClick={() => handleViewUser(params?.row)}>
             <ViewIcon />
+          </IconButton>
+          <IconButton title="Notification" color="primary" onClick={() => handleOpenNotification(params?.row)}>
+            <NotificationAdd />
           </IconButton>
         </div>
       )

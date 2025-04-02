@@ -19,7 +19,8 @@ import ConfirmationModal from 'views/User/ConfirmationModal';
 import { encryptData } from 'utils/encryptData';
 
 const ApprovedRequest = (props) => {
-  const { open, handleClose, data, getWithDrawRequest, setSendRequest } = props;
+  const { open, handleClose, data, getWithDrawRequest, setSendRequest, rowData } = props;
+  console.log('rowData', rowData);
   const tds = (data.amount - data.depositAmt) * 0.3;
   const paying_amount = data.amount - tds;
   const [openConfirmation, setOpenConfirmation] = useState(false);
@@ -43,14 +44,16 @@ const ApprovedRequest = (props) => {
 
   // add Lead api
   const approvedRequest = async (values) => {
-    const data = values;
-    const key = 'sharkpocketdevelopedbysamyoindoreteam'
-    console.log("key=====>", key)
-    const encryptedData = encryptData(key, data)
-    console.log("encryptData=====>", encryptedData)
+    const payload = { ...values, fund_account_id: rowData?.razorpay_fund_data?.id };
+    const data = payload;
+    const key = 'sharkpocketdevelopedbysamyoindoreteam';
+    const encryptedData = encryptData(key, data);
+    console.log('encryptData=====>', encryptedData);
     const response = await encryptionPostApi('withdraw_request/approve', data);
-    console.log("response",response)
-    // getWithDrawRequest();
+    console.log('response', response);
+    if (response && response?.status == 200) {
+      getWithDrawRequest();
+    }
   };
 
   // formik
@@ -158,7 +161,7 @@ const ApprovedRequest = (props) => {
                     helperText={formik.touched.tds && formik.errors.tds}
                   />
                 </Grid>
-                <Grid item xs={12} sm={12} md={12}>
+                {/* <Grid item xs={12} sm={12} md={12}>
                   <FormLabel>Image of Payment</FormLabel>
                   <TextField
                     id="image"
@@ -172,7 +175,7 @@ const ApprovedRequest = (props) => {
                     error={formik.touched.image && Boolean(formik.errors.image)}
                     helperText={formik.touched.image && formik.errors.image}
                   />
-                </Grid>
+                </Grid> */}
               </Grid>
             </DialogContentText>
             <DialogActions>

@@ -27,7 +27,7 @@ const WithDrawRequest = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
-
+  const[rowData,setRowData]=useState()
   const getWithDrawRequest = async () => {
     setLoader(true);
     try {
@@ -45,10 +45,11 @@ const WithDrawRequest = () => {
     }
   };
 
-  const getWithdrawRequestById = async (id) => {
+  const getWithdrawRequestById = async (data) => {
     try {
       setSendRequest(true);
-      const response = await getApi(`withdraw_request/byId/${id}`);
+      setRowData(data)
+      const response = await getApi(`withdraw_request/byId/${data?._id}`);
       if (response.data) {
         setPropsData(response?.data?.data);
       }
@@ -133,7 +134,7 @@ const WithDrawRequest = () => {
           <Button
             onClick={() => {
               if (params.row.status === 0) {
-                getWithdrawRequestById(params?.row?._id);
+                getWithdrawRequestById(params?.row);
               }
             }}
             style={{ backgroundColor: params.row.status === 0 ? '#2196f3' : params.row.status === 2 ? 'red' : 'green', color: 'white' }}
@@ -172,6 +173,7 @@ const WithDrawRequest = () => {
         data={propsData}
         getWithDrawRequest={getWithDrawRequest}
         setSendRequest={setSendRequest}
+        rowData={rowData}
       />
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
