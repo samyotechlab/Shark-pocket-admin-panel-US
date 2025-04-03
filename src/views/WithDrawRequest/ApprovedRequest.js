@@ -20,35 +20,28 @@ import { encryptData } from 'utils/encryptData';
 
 const ApprovedRequest = (props) => {
   const { open, handleClose, data, getWithDrawRequest, setSendRequest, rowData } = props;
-  console.log('rowData', rowData);
-  const tds = (data.amount - data.depositAmt) * 0.3;
-  const paying_amount = data.amount - tds;
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [message, setMessage] = useState('');
 
-  // -----------  validationSchema
   const validationSchema = yup.object({
     user_name: yup.string().required('Title is required'),
     amount: yup.string().required('Description is required')
   });
 
-  // -----------   initialValues
   const initialValues = {
     _id: data._id,
     user_id: data != null ? data.user_id : '',
     user_name: data != null ? data.user_name : '',
     amount: data != null ? data.amount : '',
-    tds: tds,
-    paying_amount: paying_amount
+    paying_amount: data != null ? data.paying_amount : '',
   };
 
   // add Lead api
   const approvedRequest = async (values) => {
-    const payload = { ...values, fund_account_id: rowData?.razorpay_fund_data?.id };
+    const payload = { ...values, rowData: rowData };
     const data = payload;
     const key = 'sharkpocketdevelopedbysamyoindoreteam';
     const encryptedData = encryptData(key, data);
-    console.log('encryptData=====>', encryptedData);
     const response = await encryptionPostApi('withdraw_request/approve', data);
     console.log('response', response);
     if (response && response?.status == 200) {
@@ -64,7 +57,7 @@ const ApprovedRequest = (props) => {
     onSubmit: async (values) => {
       setSendRequest(false);
       setOpenConfirmation(true);
-      setMessage(`Do you really want to approve this withdraw request of ${values.user_name}  for ₹ ${values.amount} ?`);
+      setMessage(`Do you really want to approve this withdraw request of ${values.user_name}  for ₹ ${values.paying_amount} ?`);
     }
   });
   const handleConfirm = () => {
@@ -145,37 +138,6 @@ const ApprovedRequest = (props) => {
                     helperText={formik.touched.paying_amount && formik.errors.paying_amount}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} md={6}>
-                  <FormLabel>TDS Amount</FormLabel>
-                  <TextField
-                    id="tds"
-                    name="tds"
-                    type="text"
-                    placeholder="TDS Amount"
-                    size="small"
-                    disabled
-                    fullWidth
-                    value={formik.values.tds}
-                    onChange={formik.handleChange}
-                    error={formik.touched.tds && Boolean(formik.errors.tds)}
-                    helperText={formik.touched.tds && formik.errors.tds}
-                  />
-                </Grid>
-                {/* <Grid item xs={12} sm={12} md={12}>
-                  <FormLabel>Image of Payment</FormLabel>
-                  <TextField
-                    id="image"
-                    name="image"
-                    type="file"
-                    size="small"
-                    fullWidth
-                    onChange={(event) => {
-                      formik.setFieldValue('image', event.currentTarget.files[0]);
-                    }}
-                    error={formik.touched.image && Boolean(formik.errors.image)}
-                    helperText={formik.touched.image && formik.errors.image}
-                  />
-                </Grid> */}
               </Grid>
             </DialogContentText>
             <DialogActions>

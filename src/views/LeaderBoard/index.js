@@ -24,7 +24,7 @@ const LeaderBoard = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('game_score/list', { user_id: localStorage.getItem('user_id') });
-      console.log('response', response);
+      console.log('response======>', response);
       if (response && response.status === 200) {
         setLeaderData(response?.data?.data || []);
         setTotal(response?.data?.totalRecords || 0);

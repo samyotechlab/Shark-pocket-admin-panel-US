@@ -32,7 +32,6 @@ const WithDrawRequest = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('withdraw_request/list', { id: localStorage.getItem('id') });
-      console.log("response",response)
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setWithDrawRequest(response?.data?.data);
@@ -50,6 +49,7 @@ const WithDrawRequest = () => {
       setSendRequest(true);
       setRowData(data)
       const response = await getApi(`withdraw_request/byId/${data?._id}`);
+      console.log("response=======>",response)
       if (response.data) {
         setPropsData(response?.data?.data);
       }
@@ -100,6 +100,11 @@ const WithDrawRequest = () => {
       flex: 1
     },
     {
+      field: 'paying_amount',
+      headerName: 'Paying Amount',
+      flex: 1
+    },
+    {
       field: 'created_at',
       headerName: 'Date',
       flex: 1
@@ -134,7 +139,7 @@ const WithDrawRequest = () => {
           <Button
             onClick={() => {
               if (params.row.status === 0) {
-                getWithdrawRequestById(params?.row);
+                getWithdrawRequestById(params.row);
               }
             }}
             style={{ backgroundColor: params.row.status === 0 ? '#2196f3' : params.row.status === 2 ? 'red' : 'green', color: 'white' }}
@@ -152,18 +157,24 @@ const WithDrawRequest = () => {
           </Button>
         </div>
       )
-    }
+    },
   ];
 
   const handleCloseSendRequest = () => setSendRequest(false);
-  const filteredRequests = withdrawrequest.filter((request) => {
+
+  const filteredRequests = withdrawrequest?.filter((request) => {
     if (statusFilter === '') return true;
     if (statusFilter === 'Pending' && request.status === 0) return true;
     if (statusFilter === 'Rejected' && request.status === 2) return true;
     if (statusFilter === 'Approved' && request.status === 5) return true;
-    return false;
-  });
 
+    return false;
+  })?.map((request) => ({
+    ...request,
+    account_number: request.account_number || '',
+    ifsc: request.ifsc || ''
+  }));     
+  console.log("filter",filteredRequests)
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
@@ -212,7 +223,11 @@ const WithDrawRequest = () => {
               <DataGrid
                 rows={filteredRequests}
                 columns={columns}
-                getRowId={(row) => row._id}
+                getRowId={(row) => {
+                 
+                  return row._id;
+                }}
+                
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}

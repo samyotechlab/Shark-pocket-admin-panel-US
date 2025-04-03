@@ -105,42 +105,42 @@ const User = () => {
       flex: 1
     },
 
-    {
-      field: 'razorpay_contact_id',
-      headerName: 'Razorpay Contact ID',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize',
-      renderCell: (params) => (
-        <Chip
-          label={params?.row?.razorpay_contact_id ? params?.row?.razorpay_contact_id : 'N/A'}
-          variant="outlined"
-          color={params?.row?.razorpay_contact_id ? 'primary' : 'error'}
-          size="small"
-          // onClick={() => handleViewUser(params?.row)}
-        />
-      )
-    },
-    {
-      field: 'generateRazorpayContact',
-      headerName: 'Generate Razorpay Contact',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize',
-      renderCell: (params) => (
-        <Tooltip title={!params?.row?.is_aadhar_verified ? 'Aadhar Not verified' : 'Generate Razorpay Contact Id'} arrow>
-          <>
-            <Button
-              variant="outlined"
-              color="primary"
-              size="small"
-              onClick={() => handleGenerateRayzorpayContact(params?.row)}
-              disabled={params?.row?.razorpay_contact_id || !params?.row?.is_aadhar_verified}
-            >
-              Generate Contact Id
-            </Button>
-          </>
-        </Tooltip>
-      )
-    },
+    // {
+    //   field: 'razorpay_contact_id',
+    //   headerName: 'Razorpay Contact ID',
+    //   flex: 1,
+    //   cellClassName: 'name-column--cell--capitalize',
+    //   renderCell: (params) => (
+    //     <Chip
+    //       label={params?.row?.razorpay_contact_id ? params?.row?.razorpay_contact_id : 'N/A'}
+    //       variant="outlined"
+    //       color={params?.row?.razorpay_contact_id ? 'primary' : 'error'}
+    //       size="small"
+    //       // onClick={() => handleViewUser(params?.row)}
+    //     />
+    //   )
+    // },
+    // {
+    //   field: 'generateRazorpayContact',
+    //   headerName: 'Generate Razorpay Contact',
+    //   flex: 1,
+    //   cellClassName: 'name-column--cell--capitalize',
+    //   renderCell: (params) => (
+    //     <Tooltip title={!params?.row?.is_aadhar_verified ? 'Aadhar Not verified' : 'Generate Razorpay Contact Id'} arrow>
+    //       <>
+    //         <Button
+    //           variant="outlined"
+    //           color="primary"
+    //           size="small"
+    //           onClick={() => handleGenerateRayzorpayContact(params?.row)}
+    //           disabled={params?.row?.razorpay_contact_id || !params?.row?.is_aadhar_verified}
+    //         >
+    //           Generate Contact Id
+    //         </Button>
+    //       </>
+    //     </Tooltip>
+    //   )
+    // },
     // {
     //   field: 'sendNotification',
     //   headerName: 'Send Notification',
