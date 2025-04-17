@@ -41,8 +41,10 @@ const ApprovedRequest = (props) => {
     const payload = { ...values, rowData: rowData };
     const data = payload;
     const key = 'sharkpocketdevelopedbysamyoindoreteam';
+    console.log('data',data)
     const encryptedData = encryptData(key, data);
-    const response = await encryptionPostApi('withdraw_request/approve', data);
+    console.log('encryptedData', encryptedData);
+    const response = await encryptionPostApi('withdraw_request/approve',{ encryptedData });
     console.log('response', response);
     if (response && response?.status == 200) {
       getWithDrawRequest();
