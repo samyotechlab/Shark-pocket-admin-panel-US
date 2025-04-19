@@ -10,6 +10,7 @@ import ViewIcon from '@mui/icons-material/Visibility';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from './ConfirmationModal';
 import { NotificationAdd } from '@mui/icons-material';
+import AddAmount from './AddAmount';
 
 const User = () => {
   const [userData, setUserData] = useState([]);
@@ -22,6 +23,8 @@ const User = () => {
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(null);
+  const [openAdd, setOpenAdd] = useState(false);
+  const [userId, setUserId] = useState('');
   const navigate = useNavigate();
 
   const getAllUser = async () => {
@@ -82,6 +85,12 @@ const User = () => {
     }
     setOpen(false);
   };
+
+  const handleOpenAdd = () => {
+    setOpenAdd(true);
+  };
+
+  const handleCloseAdd = () => setOpenAdd(false);
   const columns = [
     {
       field: '#',
@@ -97,12 +106,25 @@ const User = () => {
       field: 'name',
       headerName: 'Name',
       flex: 1,
-      cellClassName: 'name-column--cell name-column--cell--capitalize'
+      cellClassName: 'name-column--cell name-column--cell--capitalize',
+      renderCell: (params) => <Typography onClick={() => handleViewUser(params?.row)}>{params?.row?.name}</Typography>
     },
     {
       field: 'mobile',
       headerName: 'Phone Number',
       flex: 1
+    },
+
+    {
+      field: 'wallet_balance',
+      headerName: 'Wallet Balance',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize',
+      renderCell: (params) => (
+        <Typography>
+          {parseFloat(params?.row?.total_balance + params?.row?.total_earning + params?.row?.bonus_wallet)?.toFixed(2)}
+        </Typography>
+      )
     },
 
     // {
@@ -141,17 +163,25 @@ const User = () => {
     //     </Tooltip>
     //   )
     // },
-    // {
-    //   field: 'sendNotification',
-    //   headerName: 'Send Notification',
-    //   flex: 1,
-    //   cellClassName: 'name-column--cell--capitalize',
-    //   renderCell: (params) => (
-    //     <Button variant="contained" color="primary" size="small" onClick={() => handleOpenNotification(params?.row)}>
-    //       notification
-    //     </Button>
-    //   )
-    // },
+    {
+      field: 'addAmount',
+      headerName: 'Add Amount',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize',
+      renderCell: (params) => (
+        <Button
+          variant="contained"
+          color="primary"
+          size="small"
+          onClick={() => {
+            handleOpenAdd();
+            setUserId(params?.row?._id);
+          }}
+        >
+          Add Amount
+        </Button>
+      )
+    },
     {
       field: 'action',
       headerName: 'Action',
@@ -175,6 +205,8 @@ const User = () => {
   const handleCloseSendNotification = () => setSendNotification(false);
   return (
     <>
+      <AddAmount open={openAdd} handleClose={handleCloseAdd} id={userId} getDepositeWallet={getAllUser} />
+
       <ConfirmationModal open={open} setOpen={setOpen} message={message} handleConfirm={handleConfirm} />
       <SendNotification
         open={openSendNotification}

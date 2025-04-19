@@ -119,7 +119,7 @@ const ViewGame = () => {
 
                       <Grid item xs={4}>
                         <h4>Banner</h4>
-                        <img height={'75%'} width={'75%'} src={gameData?.image} alt="No Img" />
+                        <img height={'75%'} width={'75%'} src={gameData?.imageUrl} alt="No Img" />
                       </Grid>
                     </Grid>
                   </Card>

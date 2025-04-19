@@ -104,7 +104,8 @@ const Games = () => {
       field: 'title',
       headerName: 'Title',
       flex: 1,
-      cellClassName: 'name-column--cell name-column--cell--capitalize'
+      cellClassName: 'name-column--cell name-column--cell--capitalize',
+      renderCell: (params) => <Typography onClick={() => handleViewUser(params.row)}>{params.value}</Typography>
     },
     {
       field: 'description',
@@ -119,6 +120,12 @@ const Games = () => {
       cellClassName: 'name-column--cell--capitalize'
     },
     {
+      field: 'frequency',
+      headerName: 'Game Type',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
       field: 'start_date',
       headerName: 'Start Date',
       flex: 1
@@ -127,6 +134,22 @@ const Games = () => {
       field: 'end_date',
       headerName: 'End Date',
       flex: 1
+    },
+    {
+      field: 'imageUrl',
+      headerName: 'Image',
+      flex: 1,
+      renderCell: (params) => (
+        <img
+          src={params.value}
+          alt="Game"
+          style={{
+            width: '50px',
+            height: '50px',
+            borderRadius: '5px'
+          }}
+        />
+      )
     },
     {
       field: 'status',
@@ -156,9 +179,11 @@ const Games = () => {
               <IconButton title="Edit" color="primary" onClick={() => handleGameEdit(params.row)}>
                 <EditIcon />
               </IconButton>
-              <IconButton title="Delete" color="error" onClick={() => deleteGame(params?.row)}>
-                <DeleteIcon />
-              </IconButton>
+              {params?.row.status !== 3 && (
+                <IconButton title="Delete" color="error" onClick={() => deleteGame(params?.row)}>
+                  <DeleteIcon />
+                </IconButton>
+              )}
             </>
           ) : (
             ''
@@ -222,7 +247,7 @@ const Games = () => {
             <Card style={{ height: 'auto', width: '100%', maxWidth: '1150px', paddingTop: '15px' }}>
               <Box
                 style={{
-                  overflow: "auto",
+                  overflow: 'auto',
                   width: '100%'
                 }}
               >
