@@ -113,6 +113,8 @@ const User = () => {
       field: 'name',
       headerName: 'Name',
       flex: 1,
+      cellClassName: 'name-column--cell name-column--cell--capitalize',
+
       renderCell: (params) => <Typography onClick={() => handleViewUser(params?.row)}>{params?.row?.name}</Typography>
     },
     { field: 'mobile', headerName: 'Phone Number', flex: 1 },

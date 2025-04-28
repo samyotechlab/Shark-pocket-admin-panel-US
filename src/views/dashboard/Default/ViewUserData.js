@@ -12,6 +12,7 @@ import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { getByPostApi } from 'service/api';
 import CheckCircleIcon from '@mui/icons-material/Done';
 import ErrorIcon from '@mui/icons-material/Clear';
+import { useCallback } from 'react';
 
 // ==============================|| DASHBOARD DEFAULT - TOTAL GROWTH BAR CHART ||============================== //
 
@@ -19,38 +20,51 @@ const ViewUserData = () => {
   const [userData, setUserData] = useState([]);
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
+  const [page, setPage] = useState(0); // MUI uses 0-based index
   const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const [searchText, setSearchText] = useState('');
 
-  const getAllUser = async () => {
+  const getAllUser = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('userList', { user_id: localStorage.getItem('user_id') });
+      const response = await getByPostApi('userList', {
+        Id: localStorage.getItem('id'),
+        page: page + 1, // Convert to 1-based for API
+        pageSize,
+        search: searchText.trim()
+      });
       if (response && response.status === 200) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setUserData(response?.data?.data);
-        setTotal(response?.data?.totalRecords);
+        setUserData(response?.data?.data || []);
+        setTotal(response?.data?.totalRecords || 0);
+      } else {
+        setUserData([]);
+        setTotal(0);
       }
     } catch (error) {
       console.error('Error fetching user data:', error);
+      setUserData([]);
+      setTotal(0);
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchText]);
 
   useEffect(() => {
     getAllUser();
-  }, []);
+  }, [getAllUser]);
+
+  const handleSearch = (value) => {
+    setSearchText(value);
+    setPage(0); // Reset to first page on new search
+  };
+
   const columns = [
     {
       field: '#',
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.2,
-      valueGetter: (params) => {
-        const index = userData?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + userData.indexOf(params.row) + 1
     },
     {
       field: 'name',
@@ -70,7 +84,7 @@ const ViewUserData = () => {
       cellClassName: 'name-column--cell--capitalize',
       renderCell: (params) => (
         <>
-          <Typography>{params.row.gender === "M" ? 'male' : 'female'}</Typography>
+          <Typography>{params.row.gender === 'M' ? 'male' : 'female'}</Typography>
         </>
       )
     },
@@ -81,13 +95,13 @@ const ViewUserData = () => {
       cellClassName: 'name-column--cell--capitalize',
       renderCell: (params) => (
         <>
-          {params.row.is_verified === 0 ? (
+          {params.row.is_aadhar_verified === 0 ? (
             <ErrorIcon style={{ color: 'red', fontSize: 'large' }} />
           ) : (
             <CheckCircleIcon style={{ color: 'green', fontSize: 'large' }} />
           )}
           &nbsp; &nbsp;
-          <Typography>{params.row.is_verified === 0 ? 'Not-Verified' : 'verified'}</Typography>
+          <Typography>{params.row.is_aadhar_verified === 0 ? 'Not-Verified' : 'verified'}</Typography>
         </>
       )
     }
@@ -100,25 +114,39 @@ const ViewUserData = () => {
           <Box width="100%">
             <Card style={{ height: '600px', paddingTop: '15px' }}>
               <DataGrid
-                rows={userData ?? []}
+                rows={userData}
                 columns={columns}
                 loading={loader}
                 getRowId={(row) => row._id}
+                paginationMode="server"
                 slots={{ toolbar: GridToolbar }}
-                slotProps={{ toolbar: { showQuickFilter: true } }}
-                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
-                onPageChange={(newPage) => setPage(newPage)}
-                initialState={{
+                slotProps={{
+                  toolbar: {
+                    showQuickFilter: true,
+                    quickFilterProps: {
+                      debounceMs: 500,
+                      value: searchText,
+                      onChange: (event) => handleSearch(event.target.value)
+                    }
+                  },
                   pagination: {
-                    paginationModel: {
-                      pageSize: pageSize
+                    labelRowsPerPage: `Rows per page:${pageSize}`,
+                    rowsPerPageOptions: [10, 20, 50],
+                    page: page,
+                    rowsPerPage: pageSize,
+                    count: total,
+                    onPageChange: (event, newPage) => {
+                      console.log('Pagination page changed to:', newPage);
+                      setPage(newPage);
+                    },
+                    onRowsPerPageChange: (event) => {
+                      const newPageSize = Number(event.target.value);
+                      console.log('Pagination page size changed to:', newPageSize);
+                      setPageSize(newPageSize);
+                      setPage(0);
                     }
                   }
                 }}
-                pageSizeOptions={[pageSize]}
-                rowCount={total}
-                pageSize={pageSize}
-                pagination
               />
             </Card>
           </Box>

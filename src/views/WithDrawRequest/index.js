@@ -27,7 +27,7 @@ const WithDrawRequest = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [pageSize, setPageSize] = useState(10);
   const [page, setPage] = useState(1);
-  const[rowData,setRowData]=useState()
+  const [rowData, setRowData] = useState();
   const getWithDrawRequest = async () => {
     setLoader(true);
     try {
@@ -47,9 +47,9 @@ const WithDrawRequest = () => {
   const getWithdrawRequestById = async (data) => {
     try {
       setSendRequest(true);
-      setRowData(data)
+      setRowData(data);
       const response = await getApi(`withdraw_request/byId/${data?._id}`);
-      console.log("response=======>",response)
+      console.log('response=======>', response);
       if (response.data) {
         setPropsData(response?.data?.data);
       }
@@ -157,24 +157,26 @@ const WithDrawRequest = () => {
           </Button>
         </div>
       )
-    },
+    }
   ];
 
   const handleCloseSendRequest = () => setSendRequest(false);
 
-  const filteredRequests = withdrawrequest?.filter((request) => {
-    if (statusFilter === '') return true;
-    if (statusFilter === 'Pending' && request.status === 0) return true;
-    if (statusFilter === 'Rejected' && request.status === 2) return true;
-    if (statusFilter === 'Approved' && request.status === 5) return true;
+  const filteredRequests = withdrawrequest
+    ?.filter((request) => {
+      if (statusFilter === '') return true;
+      if (statusFilter === 'Pending' && request.status === 0) return true;
+      if (statusFilter === 'Rejected' && request.status === 2) return true;
+      if (statusFilter === 'Approved' && request.status === 5) return true;
 
-    return false;
-  })?.map((request) => ({
-    ...request,
-    account_number: request.account_number || '',
-    ifsc: request.ifsc || ''
-  }));     
-  console.log("filter",filteredRequests)
+      return false;
+    })
+    ?.map((request) => ({
+      ...request,
+      account_number: request.account_number || '',
+      ifsc: request.ifsc || ''
+    }));
+  console.log('filter', filteredRequests);
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
@@ -224,10 +226,8 @@ const WithDrawRequest = () => {
                 rows={filteredRequests}
                 columns={columns}
                 getRowId={(row) => {
-                 
                   return row._id;
                 }}
-                
                 slots={{ toolbar: GridToolbar }}
                 slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}

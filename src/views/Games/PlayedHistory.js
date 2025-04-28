@@ -56,32 +56,32 @@ const PlayedHistory = () => {
       headerName: 'Scores',
       flex: 1,
       renderCell: (params) => {
-        const wrongSelection = params.row?.wrong_selection_score || [];
-        const bonusPoint = params?.row?.bonus_point_score?.bonusPoints || [];
-        const primeNumber = params?.row?.prime_number || [];
-        const doubleDigit = params?.row?.double_digit || [];
-        const tripleDigit = params?.row?.triple_digit || [];
-        const quadrupleDigit = params?.row?.quadruple_digit || [];
-        const superNumber = params?.row?.super_number?.score || [];
+        const wrongSelection = params.row?.wrong_selection_score || 0;
+        const bonusPoint = params?.row?.bonus_point_score?.bonusPoints || 0;
+        const primeNumber = params?.row?.prime_number || 0;
+        const doubleDigit = params?.row?.double_digit || 0;
+        const tripleDigit = params?.row?.triple_digit || 0;
+        const quadrupleDigit = params?.row?.quadruple_digit || 0;
+        const superNumber = params?.row?.super_number?.score || 0;
 
         return (
           <div>
             <p>
-              <b>Wrong Selection</b>: {wrongSelection || 0}
+              <b>Wrong Selection</b>: {wrongSelection?.toFixed(2) || 0}
               <br />
-              <b>Bonus Points</b>: {bonusPoint || 0}
+              <b>Bonus Points</b>: {bonusPoint?.toFixed(2) || 0}
               <br />
-              <b>Super Number</b>: {superNumber || 0}
+              <b>Super Number</b>: {superNumber?.toFixed(2) || 0}
               <br />
-              <b>Prime Number</b>: {primeNumber.score || 0}
+              <b>Prime Number</b>: {primeNumber?.score?.toFixed(2) || 0}
               <br />
-              <b>Double Digits</b>: {doubleDigit.score || 0}
+              <b>Double Digits</b>: {doubleDigit?.score?.toFixed(2) || 0}
               <br />
-              <b>Triple Digits</b>: {tripleDigit.score || 0}
+              <b>Triple Digits</b>: {tripleDigit?.score?.toFixed(2) || 0}
               <br />
-              <b>Quadraple Digit</b>: {quadrupleDigit.score || 0}
+              <b>Quadraple Digit</b>: {quadrupleDigit?.score?.toFixed(2) || 0}
               <br />
-              <b>Total Points</b>: <b>{params.row?.score || 0}</b>
+              <b>Total Points</b>: <b>{params?.row?.score?.toFixed(2) || 0}</b>
             </p>
           </div>
         );
@@ -91,7 +91,7 @@ const PlayedHistory = () => {
   return (
     <>
       <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-        <Typography variant="h4">Deposite Wallet</Typography>
+        <Typography variant="h4">Played History</Typography>
       </Stack>
       <TableStyle>
         <Box width="100%">

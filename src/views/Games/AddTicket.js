@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
 import * as React from 'react';
-import { useState, useRef } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -9,18 +8,11 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
-import FormControl from '@mui/material/FormControl';
 import ClearIcon from '@mui/icons-material/Clear';
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
-import { FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup } from '@mui/material';
-import { toast } from 'react-toastify';
-// import { apipost } from '../../service/api';
-// import { FiSave } from "react-icons/fi";
-// import { GiCancel } from "react-icons/gi";
-import Palette from '../../ui-component/ThemePalette';
+import { FormLabel } from '@mui/material';
+
 import { postApi } from 'service/api';
 
 const AddTicket = (props) => {
@@ -31,7 +23,8 @@ const AddTicket = (props) => {
   const validationSchema = yup.object({
     title: yup.string().required('Ticket Title is required'),
     entries: yup.string().required('Entries is required'),
-    price: yup.string().required('Price is required')
+    price: yup.string().required('Price is required'),
+    minimum_ticket_count: yup.string().required('Minimum Ticket Count is required')
   });
 
   // -----------   initialValues
@@ -40,8 +33,10 @@ const AddTicket = (props) => {
     title: data != null ? data.title : '',
     entries: data != null ? data.entries : '',
     price: data != null ? data.price : '',
+    minimum_ticket_count: data != null ? data.minimum_ticket_count : '',
     game_id: id
   };
+
   const addTickets = async (values) => {
     if (data != null) {
       const editData = values;
@@ -54,18 +49,18 @@ const AddTicket = (props) => {
       getAllTickets();
     }
   };
+
   const handleChange = (event) => {
     const { name, value } = event.target;
-    let filteredValue;
+    let filteredValue = value;
 
-    if (name === 'entries') {
-      filteredValue = value.replace(/\D/g, '').slice(0, 5);
-    } else if (name === 'price') {
+    if (['entries', 'price', 'minimum_ticket_count'].includes(name)) {
       filteredValue = value.replace(/\D/g, '').slice(0, 5);
     }
 
     formik.setFieldValue(name, filteredValue);
   };
+
   // formik
   const formik = useFormik({
     initialValues,
@@ -85,11 +80,9 @@ const AddTicket = (props) => {
           style={{
             display: 'flex',
             justifyContent: 'space-between'
-            // backgroundColor: "#2b4054",
-            // color: "white",
           }}
         >
-          <Typography variant="h6">Add New Tickets </Typography>
+          <Typography variant="h6">Add New Tickets</Typography>
           <Typography>
             <ClearIcon onClick={handleClose} style={{ cursor: 'pointer' }} />
           </Typography>
@@ -104,7 +97,6 @@ const AddTicket = (props) => {
                   id="title"
                   name="title"
                   size="small"
-                  maxRows={10}
                   fullWidth
                   value={formik.values.title}
                   onChange={formik.handleChange}
@@ -112,6 +104,7 @@ const AddTicket = (props) => {
                   helperText={formik.touched.title && formik.errors.title}
                 />
               </Grid>
+
               <Grid item xs={12} sm={6} md={6}>
                 <FormLabel>Entries</FormLabel>
                 <TextField
@@ -126,6 +119,7 @@ const AddTicket = (props) => {
                   helperText={formik.touched.entries && formik.errors.entries}
                 />
               </Grid>
+
               <Grid item xs={12} sm={6} md={6}>
                 <FormLabel>Price</FormLabel>
                 <TextField
@@ -140,11 +134,32 @@ const AddTicket = (props) => {
                   helperText={formik.touched.price && formik.errors.price}
                 />
               </Grid>
+
+              <Grid item xs={12} sm={6} md={6}>
+                <FormLabel>Minimum Ticket Count</FormLabel>
+                <TextField
+                  id="minimum_ticket_count"
+                  name="minimum_ticket_count"
+                  size="small"
+                  type="number"
+                  fullWidth
+                  value={formik.values.minimum_ticket_count}
+                  onChange={handleChange}
+                  error={formik.touched.minimum_ticket_count && Boolean(formik.errors.minimum_ticket_count)}
+                  helperText={formik.touched.minimum_ticket_count && formik.errors.minimum_ticket_count}
+                />
+              </Grid>
             </Grid>
           </form>
         </DialogContent>
+
         <DialogActions>
-          <Button type="submit" variant="contained" style={{ textTransform: 'capitalize' }} onClick={formik.handleSubmit}>
+          <Button
+            type="submit"
+            variant="contained"
+            style={{ textTransform: 'capitalize' }}
+            onClick={formik.handleSubmit}
+          >
             Save
           </Button>
           <Button

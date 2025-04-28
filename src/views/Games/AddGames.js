@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {  useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import {
   Button,
@@ -34,7 +34,15 @@ const formatDate = (dateString) => {
 const AddGames = (props) => {
   const { open, handleClose, data, getGameData } = props;
 
-  const { register, handleSubmit, setValue, control, reset, watch } = useForm({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    reset,
+    watch,
+    formState: { errors }
+  } = useForm({
     defaultValues: {
       _id: '',
       title: '',
@@ -47,8 +55,9 @@ const AddGames = (props) => {
       winning_price: '',
       game_info: '',
       frequency: 'weekly',
-      questions: ''
-    }
+      questions: '',
+    },
+    mode: 'all'
   });
 
   // Prefill data when editing
@@ -83,7 +92,6 @@ const AddGames = (props) => {
     console.log('result', result);
     getGameData();
   };
-
   return (
     <Dialog open={open} maxWidth="md">
       <DialogTitle style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -98,7 +106,13 @@ const AddGames = (props) => {
           <Grid container rowSpacing={3} columnSpacing={{ xs: 0, sm: 5, md: 4 }}>
             <Grid item xs={12} sm={6}>
               <FormLabel>Game Title</FormLabel>
-              <TextField {...register('title', { required: 'Game Title is required' })} size="small" fullWidth />
+              <TextField
+                {...register('title', { required: 'Game Title is required' })}
+                size="small"
+                fullWidth
+                error={!!errors?.title}
+                helperText={errors?.title?.message}
+              />
             </Grid>
 
             <Grid item xs={12} sm={6}>
@@ -115,12 +129,26 @@ const AddGames = (props) => {
 
             <Grid item xs={12} sm={6}>
               <FormLabel>Start Date</FormLabel>
-              <TextField type="date" size="small" fullWidth {...register('start_date', { required: 'Start Date is required' })} />
+              <TextField
+                type="date"
+                size="small"
+                fullWidth
+                {...register('start_date', { required: 'Start Date is required' })}
+                error={!!errors?.start_date}
+                helperText={errors?.start_date?.message}
+              />
             </Grid>
 
             <Grid item xs={12} sm={6}>
               <FormLabel>End Date</FormLabel>
-              <TextField type="date" size="small" fullWidth {...register('end_date', { required: 'End Date is required' })} />
+              <TextField
+                type="date"
+                size="small"
+                fullWidth
+                {...register('end_date', { required: 'End Date is required' })}
+                error={!!errors?.end_date}
+                helperText={errors?.end_date?.message}
+              />
             </Grid>
 
             <Grid item xs={12} sm={6}>
@@ -130,7 +158,14 @@ const AddGames = (props) => {
 
             <Grid item xs={12} sm={6}>
               <FormLabel>Enroll Cost</FormLabel>
-              <TextField size="small" type="number" fullWidth {...register('enroll_cost', { required: 'Enroll Cost is required' })} />
+              <TextField
+                size="small"
+                type="number"
+                fullWidth
+                {...register('enroll_cost', { required: 'Enroll Cost is required' })}
+                error={!!errors?.enroll_cost}
+                helperText={errors?.enroll_cost?.message}
+              />
             </Grid>
 
             <Grid item xs={12} sm={6}>
@@ -150,6 +185,7 @@ const AddGames = (props) => {
                 )}
               />
             </Grid>
+        
             <Grid item xs={12}>
               <FormLabel>Question</FormLabel>
               <TextField size="small" fullWidth {...register('questions')} />
@@ -157,7 +193,15 @@ const AddGames = (props) => {
 
             <Grid item xs={12}>
               <FormLabel>Game Description</FormLabel>
-              <TextField size="small" multiline fullWidth rows={4} {...register('description', { required: 'Description is required' })} />
+              <TextField
+                size="small"
+                multiline
+                fullWidth
+                rows={4}
+                {...register('description', { required: 'Description is required' })}
+                error={!!errors?.description}
+                helperText={errors?.description?.message}
+              />
             </Grid>
 
             <Grid item xs={12}>

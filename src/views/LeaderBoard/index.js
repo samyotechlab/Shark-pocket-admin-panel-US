@@ -77,20 +77,19 @@ const LeaderBoard = () => {
       headerName: 'Score Details',
       flex: 1,
       renderCell: (params) => {
-        const wrongSelection = params.row?.wrong_selection_score || [];
-        const primeNumber = params.row?.prime_number || [];
-        const superNumber = params.row?.super_number || [];
-        const bonus_point_score = params.row?.bonus_point_score || [];
-        const doubleDigit = params.row?.double_digit || [];
-        const tripleDigit = params.row?.triple_digit || [];
-        const quadruple_digit = params.row?.quadruple_digit || [];
-
+        const wrongSelection = params?.row?.wrong_selection_score || 0;
+        const primeNumber = params.row?.prime_number || 0;
+        const superNumber = params.row?.super_number || 0;
+        const bonus_point_score = params.row?.bonus_point_score || 0;
+        const doubleDigit = params.row?.double_digit || 0;
+        const tripleDigit = params.row?.triple_digit || 0;
+        const quadruple_digit = params.row?.quadruple_digit || 0;
         return (
           <div>
             <p>
-              <b>Wrong Selection</b>: {wrongSelection || 0}
+              {/* <b>Wrong Selection</b>: {wrongSelection || 0}
               <br />
-              <b>Prime Number</b>: {primeNumber.score || 0}
+              <b>Prime Number</b>: {primeNumber.score || 0} */}
               <br />
               <b>Wrong Selection</b>: {wrongSelection?.toFixed(2) || 0}
               <br />

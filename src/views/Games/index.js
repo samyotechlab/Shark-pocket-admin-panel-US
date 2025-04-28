@@ -15,27 +15,41 @@ import Switch from '@mui/material/Switch';
 import ViewIcon from '@mui/icons-material/Visibility';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
-import { maxWidth, minWidth, padding } from '@mui/system';
+import { useCallback } from 'react';
 
 // ----------------------------------------------------------------------
 
 const Games = () => {
   const [openAdd, setOpenAdd] = useState(false);
   const [gameData, setGameData] = useState([]);
-  const [total, setTotal] = useState(null);
-  const [loader, setLoader] = useState(false);
   const [propsData, setPropsData] = useState([]);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [selectedData, setSelectedData] = useState(null);
   const [message, setMessage] = useState('');
   const [dialog, setDialog] = useState('');
   const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(null);
+  const [loader, setLoader] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
   const navigate = useNavigate();
-  const getAllGames = async () => {
+
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(0);
+  };
+
+  const getAllGames = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('game/list', { user_id: localStorage.getItem('user_id') });
+      const payload = {
+        user_id: localStorage.getItem('user_id'),
+        page: page + 1,
+        pageSize,
+        search: searchQuery
+      };
+      const response = await getByPostApi('game/list', payload);
       console.log('response=======>', response);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -47,8 +61,7 @@ const Games = () => {
     } finally {
       setLoader(false);
     }
-  };
-
+  }, [page, pageSize, searchQuery]);
   const deleteGame = async (data) => {
     setOpenConfirmation(true);
     setDialog('delete');
@@ -87,7 +100,7 @@ const Games = () => {
 
   useEffect(() => {
     getAllGames();
-  }, [page, pageSize]);
+  }, [getAllGames]);
   const columns = [
     {
       field: '#',
@@ -254,29 +267,35 @@ const Games = () => {
                 <DataGrid
                   rows={gameData}
                   columns={columns}
-                  getRowId={(row) => row._id}
-                  slots={{ toolbar: GridToolbar }}
-                  slotProps={{ toolbar: { showQuickFilter: true } }}
                   loading={loader}
-                  rowCount={total}
-                  onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
-                  onPageChange={(newPage) => setPage(newPage)}
-                  initialState={{
-                    pagination: {
-                      paginationModel: {
-                        pageSize: pageSize
+                  getRowId={(row) => row._id}
+                  paginationMode="server"
+                  slots={{ toolbar: GridToolbar }}
+                  slotProps={{
+                    toolbar: {
+                      showQuickFilter: true,
+                      quickFilterProps: {
+                        debounceMs: 500,
+                        value: searchQuery,
+                        onChange: (event) => handleSearchChange(event.target.value)
                       }
-                    }
-                  }}
-                  pageSizeOptions={[pageSize]}
-                  pageSize={pageSize}
-                  pagination
-                  style={{
-                    minWidth: '800px',
-                  }}
-                  sx={{
-                    '& .MuiDataGrid-cell:last-child': {
-                      overflow: 'unset !important'
+                    },
+                    pagination: {
+                      labelRowsPerPage: `Rows per page:${pageSize}`,
+                      rowsPerPageOptions: [10, 20, 50],
+                      page: page,
+                      rowsPerPage: pageSize,
+                      count: total,
+                      onPageChange: (event, newPage) => {
+                        console.log('Pagination page changed to:', newPage);
+                        setPage(newPage);
+                      },
+                      onRowsPerPageChange: (event) => {
+                        const newPageSize = Number(event.target.value);
+                        console.log('Pagination page size changed to:', newPageSize);
+                        setPageSize(newPageSize);
+                        setPage(0);
+                      }
                     }
                   }}
                 />
