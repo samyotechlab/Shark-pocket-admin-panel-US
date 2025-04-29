@@ -19,7 +19,7 @@ const User = () => {
   const [open, setOpen] = useState(false);
   const [selectedData, setSelectedData] = useState(null);
   const [message, setMessage] = useState('');
-  const [page, setPage] = useState(0); // MUI uses 0-based index
+  const [page, setPage] = useState(0); 
   const [pageSize, setPageSize] = useState(10);
   const [total, setTotal] = useState(0);
   const [openAdd, setOpenAdd] = useState(false);
@@ -32,7 +32,7 @@ const User = () => {
     try {
       const response = await getByPostApi('userList', {
         Id: localStorage.getItem('id'),
-        page: page + 1, // Convert to 1-based for API
+        page: page + 1,
         pageSize,
         search: searchText.trim()
       });

@@ -53,6 +53,7 @@ const AddGames = (props) => {
       description: '',
       image: null,
       winning_price: '',
+      minmum_ticket_count:"",
       game_info: '',
       frequency: 'weekly',
       questions: '',
@@ -69,6 +70,7 @@ const AddGames = (props) => {
       setValue('end_date', formatDate(data.end_date));
       setValue('winning_cost', data.winning_cost || '0');
       setValue('enroll_cost', data.enroll_cost || '');
+      setValue("minmum_ticket_count",data.minmum_ticket_count)
       setValue('description', data.description || '');
       setValue('image', data.image_name || '');
       setValue('winning_price', data.winning_price || '');
@@ -90,7 +92,7 @@ const AddGames = (props) => {
     const result = data ? await postApi('game/update', formData) : await postApi('game/store', formData);
 
     console.log('result', result);
-    getGameData();
+    getGameData();  
   };
   return (
     <Dialog open={open} maxWidth="md">
@@ -186,11 +188,21 @@ const AddGames = (props) => {
               />
             </Grid>
         
-            <Grid item xs={12}>
+            <Grid item xs={12} sm={6}>
               <FormLabel>Question</FormLabel>
               <TextField size="small" fullWidth {...register('questions')} />
             </Grid>
-
+            <Grid item xs={12} sm={6}>
+              <FormLabel>Minimum Ticket Count</FormLabel>
+              <TextField
+                size="small"
+                type="number"
+                fullWidth
+                {...register('minmum_ticket_count', { required: 'minmum ticket count is required' })}
+                error={!!errors?.minmum_ticket_count}
+                helperText={errors?.minmum_ticket_count?.message}
+              />
+            </Grid>
             <Grid item xs={12}>
               <FormLabel>Game Description</FormLabel>
               <TextField

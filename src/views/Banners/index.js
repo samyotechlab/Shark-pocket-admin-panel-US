@@ -77,19 +77,13 @@ const Banners = () => {
       headerName: 'Is Clickable',
       cellClassName: 'name-column--cell--capitalize',
       flex: 1,
-      renderCell: (params) => (
-        <div>{params.value ? 'Yes' : 'No'}</div>
-      )
-    
+      renderCell: (params) => <div>{params.value ? 'Yes' : 'No'}</div>
     },
     {
       field: 'sourceUrl',
       headerName: 'Source Url',
       flex: 1,
-      renderCell: (params) => (
-        <div>{params.value}</div>
-      )
-    
+      renderCell: (params) => <div>{params.value}</div>
     },
 
     {

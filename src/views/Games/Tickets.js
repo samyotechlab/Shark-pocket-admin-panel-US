@@ -82,13 +82,6 @@ const Tickets = () => {
       flex: 1,
       cellClassName: 'name-column--cell--capitalize'
     },
-    
-    {
-      field: 'minimum_ticket_count',
-      headerName: 'Minimum Purchase Count',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize'
-    },
     {
       field: 'price',
       headerName: 'Price',

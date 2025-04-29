@@ -96,15 +96,15 @@ const MainRoutes = {
         }
       ]
     },
-    {
-      path: 'dashboard',
-      children: [
-        {
-          path: 'leaderboard',
-          element: <LeaderBoard />
-        }
-      ]
-    },
+    // {
+    //   path: 'dashboard',
+    //   children: [
+    //     {
+    //       path: 'leaderboard',
+    //       element: <LeaderBoard />
+    //     }
+    //   ]
+    // },
     {
       path: 'dashboard',
       children: [

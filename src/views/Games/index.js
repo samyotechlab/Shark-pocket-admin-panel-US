@@ -1,11 +1,9 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from 'react';
-// @mui
-import { Stack, Button, Container, Typography, Box, Card, IconButton } from '@mui/material';
+import { Stack, Button, Container, Typography, Box, Card, IconButton, Menu, MenuItem, Chip } from '@mui/material';
 import TableStyle from '../../ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-
 import Iconify from '../../ui-component/iconify';
 import AddGames from './AddGames';
 import { getByPostApi, postApi } from 'service/api';
@@ -13,6 +11,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Switch from '@mui/material/Switch';
 import ViewIcon from '@mui/icons-material/Visibility';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import { useCallback } from 'react';
@@ -32,12 +31,24 @@ const Games = () => {
   const [total, setTotal] = useState(null);
   const [loader, setLoader] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [selectedRow, setSelectedRow] = useState(null);
 
   const navigate = useNavigate();
 
   const handleSearchChange = (value) => {
     setSearchQuery(value);
     setPage(0);
+  };
+
+  const handleMenuOpen = (event, row) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedRow(row);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setSelectedRow(null);
   };
 
   const getAllGames = useCallback(async () => {
@@ -50,7 +61,6 @@ const Games = () => {
         search: searchQuery
       };
       const response = await getByPostApi('game/list', payload);
-      console.log('response=======>', response);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setGameData(response?.data?.data);
@@ -62,12 +72,14 @@ const Games = () => {
       setLoader(false);
     }
   }, [page, pageSize, searchQuery]);
+
   const deleteGame = async (data) => {
     setOpenConfirmation(true);
     setDialog('delete');
     setSelectedData(data);
     setMessage(`Are you sure you want to delete this ${data.title} game?`);
   };
+
   const handleViewUser = (data) => {
     navigate(`/dashboard/user/viewgame/${data._id}`, { state: '1' });
   };
@@ -87,12 +99,11 @@ const Games = () => {
   const handleConfirm = async () => {
     if (dialog === 'status') {
       const response = await postApi('game/status', { status: selectedData.status, _id: selectedData.data._id });
-      console.log('response', response);
       if (response.data) {
         getAllGames();
       }
     } else {
-      const response = postApi('game/delete', { id: localStorage.getItem('id'), _id: selectedData._id });
+      await postApi('game/delete', { id: localStorage.getItem('id'), _id: selectedData._id });
       getAllGames();
     }
     setOpenConfirmation(false);
@@ -101,24 +112,51 @@ const Games = () => {
   useEffect(() => {
     getAllGames();
   }, [getAllGames]);
+
   const columns = [
     {
       field: '#',
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.2,
-
-      valueGetter: (params) => {
-        const index = gameData?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + gameData.indexOf(params.row) + 1
     },
     {
       field: 'title',
       headerName: 'Title',
       flex: 1,
       cellClassName: 'name-column--cell name-column--cell--capitalize',
-      renderCell: (params) => <Typography onClick={() => handleViewUser(params.row)}>{params.value}</Typography>
+      renderCell: (params) => (
+        <Stack direction="column" spacing={0.8}>
+          <Typography onClick={() => handleViewUser(params.row)}>{params.value}</Typography>
+          <Chip
+            label={params.row.status === 1 ? 'Draft' : params.row.status === 3 ? 'Launched' : 'Expired'}
+            size="small"
+            sx={{
+              mt: 2,
+              backgroundColor:
+                params.row.status === 1
+                  ? '#FFF3E0' // Warm amber for Draft
+                  : params.row.status === 3
+                  ? '#E8F5E9' // Light green for Launched
+                  : '#FFEBEE', // Soft red for Expired
+              color:
+                params.row.status === 1
+                  ? '#E65100' // Dark amber text
+                  : params.row.status === 3
+                  ? '#2E7D32' // Dark green text
+                  : '#C62828', // Dark red text
+              borderRadius: '12px',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+              fontWeight: 300,
+              fontSize: '0.6rem',
+              // padding: '2px 3px',
+              height: '12px',
+          
+            }}
+          />
+        </Stack>
+      )
     },
     {
       field: 'description',
@@ -129,24 +167,36 @@ const Games = () => {
     {
       field: 'winning_cost',
       headerName: 'Winning Cost',
-      flex: 1,
+      flex: 0.6,
       cellClassName: 'name-column--cell--capitalize'
     },
     {
       field: 'frequency',
       headerName: 'Game Type',
+      flex: 0.6,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'minmum_ticket_count',
+      headerName: 'Min Count',
+      flex: 0.6,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'ticketPurchased',
+      headerName: 'Ticket Purchased',
       flex: 1,
       cellClassName: 'name-column--cell--capitalize'
     },
     {
       field: 'start_date',
       headerName: 'Start Date',
-      flex: 1
+      flex: 0.8
     },
     {
       field: 'end_date',
       headerName: 'End Date',
-      flex: 1
+      flex: 0.8
     },
     {
       field: 'imageUrl',
@@ -165,56 +215,56 @@ const Games = () => {
       )
     },
     {
-      field: 'status',
-      headerName: 'Status',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize',
-      renderCell: (params) => (
-        <Button
-          style={{
-            backgroundColor: params.value === 1 ? 'Gold' : params.value === 3 ? 'green' : 'red',
-            color: params.value === 1 ? 'Black' : params.value === 3 ? 'white' : 'white'
-          }}
-        >
-          {params.value === 1 ? 'Draft' : params.value === 3 ? 'Launched' : 'Expired'}
-        </Button>
-      )
-    },
-    {
       field: 'action',
       headerName: 'Action',
-      flex: 1,
-
+      flex: 0.5,
       renderCell: (params) => (
-        <div style={{ minWidth: 'auto', maxWidth: 'auto' }}>
-          {params?.row.status === 1 || params?.row.status === 3 ? (
-            <>
-              <IconButton title="Edit" color="primary" onClick={() => handleGameEdit(params.row)}>
-                <EditIcon />
-              </IconButton>
-              {params?.row.status !== 3 && (
-                <IconButton title="Delete" color="error" onClick={() => deleteGame(params?.row)}>
-                  <DeleteIcon />
-                </IconButton>
-              )}
-            </>
-          ) : (
-            ''
-          )}
-
-          <IconButton title="View" color="info" onClick={() => handleViewUser(params.row)}>
-            <ViewIcon />
+        <>
+          <IconButton onClick={(event) => handleMenuOpen(event, params.row)}>
+            <MoreVertIcon />
           </IconButton>
-          <IconButton color="error">
-            {params?.row.status === 1 ? (
-              <Switch title="Deactive" checked={false} size="small" onClick={() => statusUser(params?.row, 3)} />
-            ) : params?.row.status === 3 ? (
-              <Switch title="Active" color="secondary" checked={true} size="small" onClick={() => statusUser(params?.row, 1)} />
-            ) : (
-              ''
+          <Menu anchorEl={anchorEl} open={Boolean(anchorEl) && selectedRow?._id === params.row._id} onClose={handleMenuClose}>
+            {(params.row.status === 1 || params.row.status === 3) && (
+              <MenuItem
+                onClick={() => {
+                  handleGameEdit(params.row);
+                  handleMenuClose();
+                }}
+              >
+                <EditIcon fontSize="small" sx={{ mr: 1 }} /> Edit
+              </MenuItem>
             )}
-          </IconButton>
-        </div>
+            {params.row.status === 1 && (
+              <MenuItem
+                onClick={() => {
+                  deleteGame(params.row);
+                  handleMenuClose();
+                }}
+              >
+                <DeleteIcon fontSize="small" sx={{ mr: 1 }} /> Delete
+              </MenuItem>
+            )}
+            <MenuItem
+              onClick={() => {
+                handleViewUser(params.row);
+                handleMenuClose();
+              }}
+            >
+              <ViewIcon fontSize="small" sx={{ mr: 1 }} /> View
+            </MenuItem>
+            {(params.row.status === 1 || params.row.status === 3) && (
+              <MenuItem
+                onClick={() => {
+                  statusUser(params.row, params.row.status === 1 ? 3 : 1);
+                  handleMenuClose();
+                }}
+              >
+                <Switch checked={params.row.status === 3} size="small" sx={{ mr: 1 }} />
+                {params.row.status === 1 ? 'Launch' : 'Stop'}
+              </MenuItem>
+            )}
+          </Menu>
+        </>
       )
     }
   ];
@@ -233,13 +283,11 @@ const Games = () => {
 
   return (
     <>
-      <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={() => handleConfirm()} />
+      <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
       <AddGames open={openAdd} handleClose={handleCloseAdd} data={propsData} getGameData={getAllGames} />
-      {/* <EditGames open={openEdit} handleClose={handleCloseEdit} data={propsData} getGameData={getAllGames} /> */}
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
           <Typography variant="h4">Games</Typography>
-
           <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
             <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
               Add Games
@@ -257,13 +305,8 @@ const Games = () => {
         </Stack>
         <TableStyle>
           <Box display="flex" justifyContent="center" alignItems="center">
-            <Card style={{ height: 'auto', width: '100%', maxWidth: '1150px', paddingTop: '15px' }}>
-              <Box
-                style={{
-                  overflow: 'auto',
-                  width: '100%'
-                }}
-              >
+            <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
+              <Box style={{ overflow: 'auto', width: '100%' }}>
                 <DataGrid
                   rows={gameData}
                   columns={columns}
@@ -287,12 +330,10 @@ const Games = () => {
                       rowsPerPage: pageSize,
                       count: total,
                       onPageChange: (event, newPage) => {
-                        console.log('Pagination page changed to:', newPage);
                         setPage(newPage);
                       },
                       onRowsPerPageChange: (event) => {
                         const newPageSize = Number(event.target.value);
-                        console.log('Pagination page size changed to:', newPageSize);
                         setPageSize(newPageSize);
                         setPage(0);
                       }

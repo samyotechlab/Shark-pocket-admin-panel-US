@@ -24,7 +24,6 @@ const AddTicket = (props) => {
     title: yup.string().required('Ticket Title is required'),
     entries: yup.string().required('Entries is required'),
     price: yup.string().required('Price is required'),
-    minimum_ticket_count: yup.string().required('Minimum Ticket Count is required')
   });
 
   // -----------   initialValues
@@ -33,7 +32,6 @@ const AddTicket = (props) => {
     title: data != null ? data.title : '',
     entries: data != null ? data.entries : '',
     price: data != null ? data.price : '',
-    minimum_ticket_count: data != null ? data.minimum_ticket_count : '',
     game_id: id
   };
 
@@ -54,7 +52,7 @@ const AddTicket = (props) => {
     const { name, value } = event.target;
     let filteredValue = value;
 
-    if (['entries', 'price', 'minimum_ticket_count'].includes(name)) {
+    if (['entries', 'price'].includes(name)) {
       filteredValue = value.replace(/\D/g, '').slice(0, 5);
     }
 
@@ -135,20 +133,7 @@ const AddTicket = (props) => {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6} md={6}>
-                <FormLabel>Minimum Ticket Count</FormLabel>
-                <TextField
-                  id="minimum_ticket_count"
-                  name="minimum_ticket_count"
-                  size="small"
-                  type="number"
-                  fullWidth
-                  value={formik.values.minimum_ticket_count}
-                  onChange={handleChange}
-                  error={formik.touched.minimum_ticket_count && Boolean(formik.errors.minimum_ticket_count)}
-                  helperText={formik.touched.minimum_ticket_count && formik.errors.minimum_ticket_count}
-                />
-              </Grid>
+         
             </Grid>
           </form>
         </DialogContent>
