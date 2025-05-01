@@ -12,6 +12,7 @@ import HourglassEmptyIcon from '@mui/icons-material/AccessTimeRounded';
 import ApprovedRequest from './ApprovedRequest';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import { Link } from 'react-router-dom';
+import { useCallback } from 'react';
 
 // ----------------------------------------------------------------------
 
@@ -24,17 +25,36 @@ const WithDrawRequest = () => {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [message, setMessage] = useState('');
   const [requestData, setRequestData] = useState({});
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
   const [rowData, setRowData] = useState();
-  const getWithDrawRequest = async () => {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const getWithDrawRequest = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('withdraw_request/list', { id: localStorage.getItem('id') });
+      const payload = {
+        id: localStorage.getItem('id'),
+        page: page + 1,
+        pageSize,
+        search: searchQuery,
+        status: Number(statusFilter)
+      };
+      if (statusFilter == 1) {
+        delete payload.status;
+      }
+
+      const response = await getByPostApi('withdraw_request/list', payload);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        setWithDrawRequest(response?.data?.data);
+        setWithDrawRequest(
+          response?.data?.data?.map((request) => ({
+            ...request,
+            account_number: request.account_number || '',
+            ifsc: request.ifsc || ''
+          }))
+        );
         setTotal(response?.data?.totalRecords);
       }
     } catch (error) {
@@ -42,7 +62,11 @@ const WithDrawRequest = () => {
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchQuery, statusFilter]);
+
+  useEffect(() => {
+    getWithDrawRequest();
+  }, [getWithDrawRequest]);
 
   const getWithdrawRequestById = async (data) => {
     try {
@@ -82,10 +106,7 @@ const WithDrawRequest = () => {
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.2,
-      valueGetter: (params) => {
-        const index = withdrawrequest?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + withdrawrequest?.indexOf(params?.row) + 1
     },
     {
       field: 'user_name',
@@ -160,23 +181,29 @@ const WithDrawRequest = () => {
     }
   ];
 
+  
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setPage(0);
+  };
+
   const handleCloseSendRequest = () => setSendRequest(false);
 
-  const filteredRequests = withdrawrequest
-    ?.filter((request) => {
-      if (statusFilter === '') return true;
-      if (statusFilter === 'Pending' && request.status === 0) return true;
-      if (statusFilter === 'Rejected' && request.status === 2) return true;
-      if (statusFilter === 'Approved' && request.status === 5) return true;
+  // const filteredRequests = withdrawrequest
+  //   ?.filter((request) => {
+  //     if (statusFilter === '') return true;
+  //     if (statusFilter === 'Pending' && request.status === 0) return true;
+  //     if (statusFilter === 'Rejected' && request.status === 2) return true;
+  //     if (statusFilter === 'Approved' && request.status === 5) return true;
 
-      return false;
-    })
-    ?.map((request) => ({
-      ...request,
-      account_number: request.account_number || '',
-      ifsc: request.ifsc || ''
-    }));
-  console.log('filter', filteredRequests);
+  //     return false;
+  //   })
+  //   ?.map((request) => ({
+  //     ...request,
+  //     account_number: request.account_number || '',
+  //     ifsc: request.ifsc || ''
+  //   }));
+  // console.log('filter', filteredRequests);
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
@@ -199,12 +226,12 @@ const WithDrawRequest = () => {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 label="Status" // This ensures the label is displayed inside the dropdown when no value is selected
               >
-                <MenuItem value="">
+                <MenuItem value={1}>
                   <em>All</em>
                 </MenuItem>
-                <MenuItem value="Pending">Pending</MenuItem>
-                <MenuItem value="Rejected">Rejected</MenuItem>
-                <MenuItem value="Approved">Approved</MenuItem>
+                <MenuItem value={0}>Pending</MenuItem>
+                <MenuItem value={2}>Rejected</MenuItem>
+                <MenuItem value={5}>Approved</MenuItem>
               </Select>
             </FormControl>
             <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
@@ -223,27 +250,37 @@ const WithDrawRequest = () => {
           <Box width="100%">
             <Card style={{ height: '600px', paddingTop: '15px' }}>
               <DataGrid
-                rows={filteredRequests}
+                rows={withdrawrequest||[]}
                 columns={columns}
-                getRowId={(row) => {
-                  return row._id;
-                }}
-                slots={{ toolbar: GridToolbar }}
-                slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}
-                rowCount={total}
-                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
-                onPageChange={(newPage) => setPage(newPage)}
-                initialState={{
+                getRowId={(row) => row._id}
+                paginationMode="server"
+                slots={{ toolbar: GridToolbar }}
+                slotProps={{
+                  toolbar: {
+                    showQuickFilter: true,
+                    quickFilterProps: {
+                      debounceMs: 500,
+                      value: searchQuery,
+                      onChange: (event) => handleSearchChange(event.target.value)
+                    }
+                  },
                   pagination: {
-                    paginationModel: {
-                      pageSize: pageSize
+                    labelRowsPerPage: `Rows per page:${pageSize}`,
+                    rowsPerPageOptions: [10, 20, 50],
+                    page: page,
+                    rowsPerPage: pageSize,
+                    count: total,
+                    onPageChange: (event, newPage) => {
+                      setPage(newPage);
+                    },
+                    onRowsPerPageChange: (event) => {
+                      const newPageSize = Number(event.target.value);
+                      setPageSize(newPageSize);
+                      setPage(0);
                     }
                   }
                 }}
-                pageSizeOptions={[pageSize]}
-                pageSize={pageSize}
-                pagination
               />
             </Card>
           </Box>

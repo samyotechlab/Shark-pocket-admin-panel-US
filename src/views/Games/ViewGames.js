@@ -15,6 +15,7 @@ import LeaderBoard from './LeaderBoard';
 import { postApi } from 'service/api';
 import { Stack } from '@mui/system';
 import { encryptData } from 'utils/encryptData';
+import GameInfoController from './GameInfoController';
 
 const ViewGame = () => {
   const { state } = useLocation();
@@ -31,11 +32,11 @@ const ViewGame = () => {
   };
 
   const endGame = async () => {
-  const key='sharkpocketdevelopedbysamyoindoreteam'
-    console.log("key=====>",key)
-   const encryptedData = encryptData(key,_id)
-   console.log("encryptData=====>",encryptedData)
-    const response = await encryptionPostApi(`game/endGame`, { encryptedData});
+    const key = 'sharkpocketdevelopedbysamyoindoreteam';
+    console.log('key=====>', key);
+    const encryptedData = encryptData(key, _id);
+    console.log('encryptData=====>', encryptedData);
+    const response = await encryptionPostApi(`game/endGame`, { encryptedData });
     console.log('response', response);
     // getGameById(_id);
   };
@@ -70,8 +71,9 @@ const ViewGame = () => {
           <TabContext value={activeTab}>
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <TabList onChange={handleChange} aria-label="lab API tabs example">
-                <Tab label="Game Info" value="1" />
+                <Tab label="Game Details" value="1" />
                 <Tab label="Tickets" value="2" />
+                <Tab label="Game Info" value="6" />
                 <Tab label="Purchase History" value="3" />
                 <Tab label="Played History" value="4" />
                 <Tab label="Leader Board" value="5" />
@@ -83,7 +85,7 @@ const ViewGame = () => {
                   <Card style={{ height: '600px', paddingTop: '15px' }}>
                     <Grid container spacing={1} style={{ marginLeft: '20px' }}>
                       <Grid item xs={9}>
-                        <h2>Game Info</h2>
+                        <h2>Game Details</h2>
                       </Grid>
                       <Grid item xs={3}>
                         <Button
@@ -144,6 +146,11 @@ const ViewGame = () => {
             <TabPanel value="5">
               <Container>
                 <LeaderBoard />
+              </Container>
+            </TabPanel>
+            <TabPanel value="6">
+              <Container>
+                <GameInfoController _id={_id}/>
               </Container>
             </TabPanel>
           </TabContext>

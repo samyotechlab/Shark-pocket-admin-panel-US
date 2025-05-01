@@ -15,9 +15,10 @@ const ReasonDialogForm = ({ open, handleClose, defaultValues, mode, setSelectedR
   } = useForm({
     defaultValues: defaultValues
   });
+  const isLanguage = title == 'Language';
 
   useEffect(() => {
-    reset({ reason: title ? defaultValues?.title : defaultValues?.reason });
+    reset({ reason: title ? (isLanguage ? defaultValues.language : defaultValues?.title) : defaultValues?.reason });
   }, [defaultValues]);
 
   const Tittle = title ? title : 'Reason';
@@ -26,10 +27,13 @@ const ReasonDialogForm = ({ open, handleClose, defaultValues, mode, setSelectedR
     const titleData = {
       title: data.reason
     };
-    if (!defaultValues) {
+    const languageData = {
+      language: data?.reason?.toUpperCase()
+    };
+    if (!defaultValues._id) {
       try {
-        const url = title ? 'supportTitle/store' : 'reason/store';
-        const response = await postApi(url, title ? titleData : data);
+        const url = title ? (isLanguage ? 'language/store' : 'supportTitle/store') : 'reason/store';
+        const response = await postApi(url, title ? (isLanguage ? languageData : titleData) : data);
         console.log(response);
         toast.success(`${Tittle} added successfully`);
         getReasonData();
@@ -40,8 +44,8 @@ const ReasonDialogForm = ({ open, handleClose, defaultValues, mode, setSelectedR
       }
     } else {
       try {
-        const url = title ? 'supportTitle/update' : 'reason/update';
-        const response = await putApi(`${url}/${defaultValues._id}`, title ? titleData : data);
+        const url = title ? (isLanguage ? 'language/update' : 'supportTitle/update') : 'reason/update';
+        const response = await putApi(`${url}/${defaultValues._id}`, title ? (isLanguage ? languageData : titleData) : data);
         console.log(response);
         getReasonData();
       } catch (error) {
@@ -61,20 +65,20 @@ const ReasonDialogForm = ({ open, handleClose, defaultValues, mode, setSelectedR
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <Box textAlign="center">
-        <DialogTitle variant="h3">{mode === 'add' ? `Add Fail ${Tittle}` : `Edit Fail ${Tittle}`}</DialogTitle>
+        <DialogTitle variant="h3">{mode === 'add' ? `Add  ${Tittle}` : `Edit  ${Tittle}`}</DialogTitle>
       </Box>
       <DialogContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Controller
             name="reason"
             control={control}
-            rules={{ required: 'Reason is required' }}
+            rules={{ required: isLanguage ? 'Language is Required' : 'Reason is required' }}
             render={({ field }) => (
               <TextField
                 {...field}
                 autoFocus
                 margin="dense"
-                label="Fail Reason"
+                label={isLanguage ? 'Language Name' : 'Fail Reason'}
                 fullWidth
                 variant="outlined"
                 error={!!errors?.reason}

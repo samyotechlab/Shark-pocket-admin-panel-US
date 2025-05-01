@@ -1,7 +1,5 @@
-/* eslint-disable react/prop-types */
-/* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useState } from 'react';
-import { Stack, Button, Container, Typography, Box, Card, IconButton, Menu, MenuItem, Chip } from '@mui/material';
+import { useEffect, useState, useCallback } from 'react';
+import { Stack, Button, Container, Typography, Box, Tabs, Tab, IconButton, Menu, MenuItem, Chip, Card } from '@mui/material';
 import TableStyle from '../../ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import Iconify from '../../ui-component/iconify';
@@ -12,11 +10,8 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import Switch from '@mui/material/Switch';
 import ViewIcon from '@mui/icons-material/Visibility';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
-import { useCallback } from 'react';
-
-// ----------------------------------------------------------------------
 
 const Games = () => {
   const [openAdd, setOpenAdd] = useState(false);
@@ -33,6 +28,7 @@ const Games = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [tabStatus, setTabStatus] = useState(3); // Default to Draft
 
   const navigate = useNavigate();
 
@@ -51,6 +47,11 @@ const Games = () => {
     setSelectedRow(null);
   };
 
+  const handleTabChange = (event, newValue) => {
+    setTabStatus(newValue);
+    setPage(0);
+  };
+
   const getAllGames = useCallback(async () => {
     setLoader(true);
     try {
@@ -58,20 +59,24 @@ const Games = () => {
         user_id: localStorage.getItem('user_id'),
         page: page + 1,
         pageSize,
-        search: searchQuery
+        search: searchQuery,
+        status: tabStatus // 👈 filter by selected status
       };
       const response = await getByPostApi('game/list', payload);
-      if (response && response.status === 200) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (response?.status === 200) {
         setGameData(response?.data?.data);
         setTotal(response?.data?.totalRecords);
       }
     } catch (error) {
-      console.error('Error fetching user data:', error);
+      console.error('Error fetching game data:', error);
     } finally {
       setLoader(false);
     }
-  }, [page, pageSize, searchQuery]);
+  }, [page, pageSize, searchQuery, tabStatus]);
+
+  useEffect(() => {
+    getAllGames();
+  }, [getAllGames]);
 
   const deleteGame = async (data) => {
     setOpenConfirmation(true);
@@ -80,38 +85,38 @@ const Games = () => {
     setMessage(`Are you sure you want to delete this ${data.title} game?`);
   };
 
-  const handleViewUser = (data) => {
-    navigate(`/dashboard/user/viewgame/${data._id}`, { state: '1' });
-  };
-
   const statusUser = async (data, status) => {
-    const propsData = { data, status };
     setOpenConfirmation(true);
     setDialog('status');
-    setSelectedData(propsData);
-    if (data.status === 1) {
-      setMessage(`Do You really want to launch this ${data.title}`);
-    } else if (data.status === 3) {
-      setMessage(`Do You really want to Stop this ${data.title}`);
-    }
+    setSelectedData({ data, status });
+    setMessage(data.status === 1 ? `Do you really want to launch this ${data.title}?` : `Do you really want to stop this ${data.title}?`);
   };
 
   const handleConfirm = async () => {
     if (dialog === 'status') {
-      const response = await postApi('game/status', { status: selectedData.status, _id: selectedData.data._id });
-      if (response.data) {
-        getAllGames();
-      }
+      await postApi('game/status', { status: selectedData.status, _id: selectedData.data._id });
     } else {
       await postApi('game/delete', { id: localStorage.getItem('id'), _id: selectedData._id });
-      getAllGames();
     }
+    getAllGames();
     setOpenConfirmation(false);
   };
 
-  useEffect(() => {
-    getAllGames();
-  }, [getAllGames]);
+  const handleViewUser = (data) => {
+    navigate(`/dashboard/user/viewgame/${data._id}`, { state: '1' });
+  };
+
+  const handleOpenAdd = () => {
+    setPropsData(null);
+    setOpenAdd(true);
+  };
+
+  const handleCloseAdd = () => setOpenAdd(false);
+
+  const handleGameEdit = (data) => {
+    setPropsData(data);
+    setOpenAdd(true);
+  };
 
   const columns = [
     {
@@ -134,85 +139,29 @@ const Games = () => {
             size="small"
             sx={{
               mt: 2,
-              backgroundColor:
-                params.row.status === 1
-                  ? '#FFF3E0' // Warm amber for Draft
-                  : params.row.status === 3
-                  ? '#E8F5E9' // Light green for Launched
-                  : '#FFEBEE', // Soft red for Expired
-              color:
-                params.row.status === 1
-                  ? '#E65100' // Dark amber text
-                  : params.row.status === 3
-                  ? '#2E7D32' // Dark green text
-                  : '#C62828', // Dark red text
+              backgroundColor: params.row.status === 1 ? '#FFF3E0' : params.row.status === 3 ? '#E8F5E9' : '#FFEBEE',
+              color: params.row.status === 1 ? '#E65100' : params.row.status === 3 ? '#2E7D32' : '#C62828',
               borderRadius: '12px',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
               fontWeight: 300,
               fontSize: '0.6rem',
-              // padding: '2px 3px',
-              height: '12px',
-          
+              height: '12px'
             }}
           />
         </Stack>
       )
     },
-    {
-      field: 'description',
-      headerName: 'Description',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize'
-    },
-    {
-      field: 'winning_cost',
-      headerName: 'Winning Cost',
-      flex: 0.6,
-      cellClassName: 'name-column--cell--capitalize'
-    },
-    {
-      field: 'frequency',
-      headerName: 'Game Type',
-      flex: 0.6,
-      cellClassName: 'name-column--cell--capitalize'
-    },
-    {
-      field: 'minmum_ticket_count',
-      headerName: 'Min Count',
-      flex: 0.6,
-      cellClassName: 'name-column--cell--capitalize'
-    },
-    {
-      field: 'ticketPurchased',
-      headerName: 'Ticket Purchased',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize'
-    },
-    {
-      field: 'start_date',
-      headerName: 'Start Date',
-      flex: 0.8
-    },
-    {
-      field: 'end_date',
-      headerName: 'End Date',
-      flex: 0.8
-    },
+    { field: 'description', headerName: 'Description', flex: 1 },
+    { field: 'winning_cost', headerName: 'Winning Cost', flex: 0.6 },
+    { field: 'frequency', headerName: 'Game Type', flex: 0.6 },
+    { field: 'minmum_ticket_count', headerName: 'Min Count', flex: 0.6 },
+    { field: 'ticketPurchased', headerName: 'Ticket Purchased', flex: 1 },
+    { field: 'start_date', headerName: 'Start Date', flex: 0.8 },
+    { field: 'end_date', headerName: 'End Date', flex: 0.8 },
     {
       field: 'imageUrl',
       headerName: 'Image',
       flex: 1,
-      renderCell: (params) => (
-        <img
-          src={params.value}
-          alt="Game"
-          style={{
-            width: '50px',
-            height: '50px',
-            borderRadius: '5px'
-          }}
-        />
-      )
+      renderCell: (params) => <img src={params.value} alt="Game" style={{ width: 50, height: 50, borderRadius: 5 }} />
     },
     {
       field: 'action',
@@ -269,81 +218,63 @@ const Games = () => {
     }
   ];
 
-  const handleOpenAdd = () => {
-    setPropsData(null);
-    setOpenAdd(true);
-  };
-
-  const handleCloseAdd = () => setOpenAdd(false);
-
-  const handleGameEdit = (data) => {
-    setPropsData(data);
-    setOpenAdd(true);
-  };
-
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
       <AddGames open={openAdd} handleClose={handleCloseAdd} data={propsData} getGameData={getAllGames} />
       <Container>
-        <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
+        <Stack direction="row" alignItems="center" mb={3} justifyContent="space-between">
           <Typography variant="h4">Games</Typography>
-          <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
-            <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
-              Add Games
-            </Button>
-            <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
-              <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
-                Dashboard
-              </Link>
-              /
-              <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
-                Games
-              </Link>
-            </Stack>
-          </Stack>
+          <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
+            Add Games
+          </Button>
         </Stack>
-        <TableStyle>
-          <Box display="flex" justifyContent="center" alignItems="center">
-            <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
-              <Box style={{ overflow: 'auto', width: '100%' }}>
-                <DataGrid
-                  rows={gameData}
-                  columns={columns}
-                  loading={loader}
-                  getRowId={(row) => row._id}
-                  paginationMode="server"
-                  slots={{ toolbar: GridToolbar }}
-                  slotProps={{
-                    toolbar: {
-                      showQuickFilter: true,
-                      quickFilterProps: {
-                        debounceMs: 500,
-                        value: searchQuery,
-                        onChange: (event) => handleSearchChange(event.target.value)
-                      }
-                    },
-                    pagination: {
-                      labelRowsPerPage: `Rows per page:${pageSize}`,
-                      rowsPerPageOptions: [10, 20, 50],
-                      page: page,
-                      rowsPerPage: pageSize,
-                      count: total,
-                      onPageChange: (event, newPage) => {
-                        setPage(newPage);
-                      },
-                      onRowsPerPageChange: (event) => {
-                        const newPageSize = Number(event.target.value);
-                        setPageSize(newPageSize);
-                        setPage(0);
-                      }
-                    }
-                  }}
-                />
-              </Box>
-            </Card>
+        <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
+          {/* 👉 Tabs for status filter */}
+          <Box mb={2}>
+            <Tabs value={tabStatus} onChange={handleTabChange} indicatorColor="primary" textColor="primary">
+              <Tab label="Launched" value={3} />
+              <Tab label="Draft" value={1} />
+              <Tab label="Expired" value={2} />
+            </Tabs>
           </Box>
-        </TableStyle>
+
+          <TableStyle>
+            <DataGrid
+              rows={gameData}
+              columns={columns}
+              loading={loader}
+              getRowId={(row) => row._id}
+              paginationMode="server"
+              slots={{ toolbar: GridToolbar }}
+              slotProps={{
+                toolbar: {
+                  showQuickFilter: true,
+                  quickFilterProps: {
+                    debounceMs: 500,
+                    value: searchQuery,
+                    onChange: (event) => handleSearchChange(event.target.value)
+                  }
+                },
+                pagination: {
+                  labelRowsPerPage: `Rows per page:${pageSize}`,
+                  rowsPerPageOptions: [10, 20, 50],
+                  page: page,
+                  rowsPerPage: pageSize,
+                  count: total,
+                  onPageChange: (event, newPage) => {
+                    setPage(newPage);
+                  },
+                  onRowsPerPageChange: (event) => {
+                    const newPageSize = Number(event.target.value);
+                    setPageSize(newPageSize);
+                    setPage(0);
+                  }
+                }
+              }}
+            />
+          </TableStyle>
+        </Card>
       </Container>
     </>
   );
