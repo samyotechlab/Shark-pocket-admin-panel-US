@@ -10,7 +10,7 @@ import AddWinningAmount from './AddWinningAmount';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import RangeModal from './RangeModal';
 
-const LeaderBoard = () => {
+const LeaderBoard = ({ gameStatus }) => {
   const [leaderBoardData, setLeaderBoardData] = useState([]);
   const [loader, setLoader] = useState(false);
   const [propsData, setPropsData] = useState({});
@@ -186,7 +186,7 @@ const LeaderBoard = () => {
       />
       <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
         <Typography variant="h4">Leader Board</Typography>
-        <Button variant="contained" onClick={() => setModalOpen(true)}>
+        <Button variant="contained" onClick={() => setModalOpen(true)} disabled={gameStatus !== 2}>
           Select Wining Range
         </Button>
       </Stack>

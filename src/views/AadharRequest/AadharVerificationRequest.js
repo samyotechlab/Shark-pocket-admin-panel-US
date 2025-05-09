@@ -84,20 +84,22 @@ const AadharVerificationRequest = () => {
       headerName: 'Front Image',
       flex: 1,
       renderCell: (params) => (
-        <Card
-          sx={{
-            width: 60,
-            height: 60,
-            cursor: 'pointer',
-            borderRadius: '8px',
-            overflow: 'hidden',
-            transition: '0.3s',
-            '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
-          }}
-          onClick={() => setSelectedImage(params.value)}
-        >
-          <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-        </Card>
+        <a href={params.value} target="_blank" rel="noreferrer">
+          <Card
+            sx={{
+              width: 60,
+              height: 60,
+              cursor: 'pointer',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              transition: '0.3s',
+              '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
+            }}
+            // onClick={() => setSelectedImage(params.value)}
+          >
+            <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          </Card>
+        </a>
       )
     },
     {
@@ -115,9 +117,11 @@ const AadharVerificationRequest = () => {
             transition: '0.3s',
             '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
           }}
-          onClick={() => setSelectedImage(params.value)}
+          // onClick={() => setSelectedImage(params.value)}
         >
-          <CardMedia component="img" image={params.value} alt="Back" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          <a href={params.value} target="_blank" rel="noreferrer">
+            <CardMedia component="img" image={params.value} alt="Back" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          </a>
         </Card>
       )
     },

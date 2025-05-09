@@ -28,7 +28,7 @@ const Games = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
-  const [tabStatus, setTabStatus] = useState(3); // Default to Draft
+  const [tabStatus, setTabStatus] = useState(3); 
 
   const navigate = useNavigate();
 
@@ -236,6 +236,8 @@ const Games = () => {
               <Tab label="Launched" value={3} />
               <Tab label="Draft" value={1} />
               <Tab label="Expired" value={2} />
+              <Tab label="Abandoned" value={5} />
+
             </Tabs>
           </Box>
 
