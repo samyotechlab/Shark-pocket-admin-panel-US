@@ -6,29 +6,52 @@ import { useEffect, useState } from 'react';
 import TableStyle from 'ui-component/TableStyle';
 import { getByPostApi } from 'service/api';
 import { useParams } from 'react-router-dom';
+import { useCallback } from 'react';
 // import BonusPoint from 'views/GamesRule/BonusPoint';
 
 const PlayedHistory = () => {
   const [playedHistoryData, setPlayedHistoryData] = useState([]);
   const [loader, setLoader] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [total, setTotal] = useState(0);
   const { _id } = useParams();
 
-  const getAllPlayedHistory = async () => {
+  const getAllPlayedHistory = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('game_score/list', { userId: localStorage.getItem('user_id'), game_id: _id });
+      const response = await getByPostApi('game_score/list', {
+        userId: localStorage.getItem('user_id'),
+        game_id: _id,
+        page: page + 1,
+        pageSize,
+        search: searchText.trim()
+      });
       if (response && response.status === 200) {
-        console.log('response', response?.data?.data);
-        setPlayedHistoryData(response?.data?.data);
+        setPlayedHistoryData(response?.data?.data || []);
+        setTotal(response?.data?.totalRecords || 0);
+      } else {
+        setPlayedHistoryData([]);
+        setTotal(0);
       }
+    } catch (error) {
+      console.error('Error fetching Played History data:', error);
+      setPlayedHistoryData([]);
+      setTotal(0);
+    } finally {
       setLoader(false);
-    } catch (err) {
-      console.log('errror', err);
     }
-  };
+  }, [page, pageSize, searchText])
   useEffect(() => {
     getAllPlayedHistory();
-  }, []);
+  }, [getAllPlayedHistory]);
+
+  const handleSearch = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
+
   const columns = [
     {
       field: '#',
@@ -36,10 +59,8 @@ const PlayedHistory = () => {
       cellClassName: 'name-column--cell--capitalize',
 
       flex: 0.2,
-      valueGetter: (params) => {
-        const index = playedHistoryData?.indexOf(params.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + playedHistoryData.indexOf(params.row) + 1
+
     },
     {
       field: 'userName',
@@ -102,7 +123,34 @@ const PlayedHistory = () => {
               loading={loader}
               getRowId={(row) => row._id}
               slots={{ toolbar: GridToolbar }}
-              slotProps={{ toolbar: { showQuickFilter: true } }}
+              slotProps={{
+                toolbar: {
+                  showQuickFilter: true,
+                  quickFilterProps: {
+                    debounceMs: 500,
+                    value: searchText,
+                    onChange: (event) => handleSearch(event.target.value)
+                  }
+                },
+                pagination: {
+                  labelRowsPerPage: `Rows per page:${pageSize}`,
+                  rowsPerPageOptions: [10, 20, 50,100],
+                  page: page,
+                  rowsPerPage: pageSize,
+                  count: total,
+                  onPageChange: (event, newPage) => {
+                    console.log('Pagination page changed to:', newPage);
+                    setPage(newPage);
+                  },
+                  onRowsPerPageChange: (event) => {
+                    const newPageSize = Number(event.target.value);
+                    console.log('Pagination page size changed to:', newPageSize);
+                    setPageSize(newPageSize);
+                    setPage(0);
+                  }
+                }
+              }}
+              paginationMode="server"
               rowHeight={180}
             />
           </Card>

@@ -123,13 +123,13 @@ const Games = () => {
       field: '#',
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
-      flex: 0.2,
+      width: 80,
       valueGetter: (params) => page * pageSize + gameData.indexOf(params.row) + 1
     },
     {
       field: 'title',
       headerName: 'Title',
-      flex: 1,
+      width: 200,
       cellClassName: 'name-column--cell name-column--cell--capitalize',
       renderCell: (params) => (
         <Stack direction="column" spacing={0.8}>
@@ -144,29 +144,74 @@ const Games = () => {
               borderRadius: '12px',
               fontWeight: 300,
               fontSize: '0.6rem',
-              height: '12px'
+              // padding: '2px 3px',
+              height: '12px',
+          
             }}
           />
         </Stack>
       )
     },
-    { field: 'description', headerName: 'Description', flex: 1 },
-    { field: 'winning_cost', headerName: 'Winning Cost', flex: 0.6 },
-    { field: 'frequency', headerName: 'Game Type', flex: 0.6 },
-    { field: 'minmum_ticket_count', headerName: 'Min Count', flex: 0.6 },
-    { field: 'ticketPurchased', headerName: 'Ticket Purchased', flex: 1 },
-    { field: 'start_date', headerName: 'Start Date', flex: 0.8 },
-    { field: 'end_date', headerName: 'End Date', flex: 0.8 },
+    {
+      field: 'description',
+      headerName: 'Description',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'winning_cost',
+      headerName: 'Winning Cost',
+      flex: 0.6,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'frequency',
+      headerName: 'Game Type',
+      flex: 0.6,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'minmum_ticket_count',
+      headerName: 'Min Count',
+      flex: 0.6,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'ticketPurchased',
+      headerName: 'Ticket Purchased',
+      flex: 1,
+      cellClassName: 'name-column--cell--capitalize'
+    },
+    {
+      field: 'start_date',
+      headerName: 'Start Date',
+      flex: 0.8
+    },
+    {
+      field: 'end_date',
+      headerName: 'End Date',
+      flex: 0.8
+    },
     {
       field: 'imageUrl',
       headerName: 'Image',
       flex: 1,
-      renderCell: (params) => <img src={params.value} alt="Game" style={{ width: 50, height: 50, borderRadius: 5 }} />
+      renderCell: (params) => (
+        <img
+          src={params.value}
+          alt="Game"
+          style={{
+            width: '50px',
+            height: '50px',
+            borderRadius: '5px'
+          }}
+        />
+      )
     },
     {
       field: 'action',
       headerName: 'Action',
-      flex: 0.5,
+      width: 100,
       renderCell: (params) => (
         <>
           <IconButton onClick={(event) => handleMenuOpen(event, params.row)}>
@@ -229,52 +274,47 @@ const Games = () => {
             Add Games
           </Button>
         </Stack>
-        <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
-          {/* 👉 Tabs for status filter */}
-          <Box mb={2}>
-            <Tabs value={tabStatus} onChange={handleTabChange} indicatorColor="primary" textColor="primary">
-              <Tab label="Launched" value={3} />
-              <Tab label="Draft" value={1} />
-              <Tab label="Expired" value={2} />
-            </Tabs>
+        <TableStyle>
+          <Box display="flex" justifyContent="center" alignItems="center">
+            <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
+              <Box style={{ overflow: 'auto', width: '100%' }}>
+                <DataGrid
+                  rows={gameData}
+                  columns={columns}
+                  loading={loader}
+                  getRowId={(row) => row._id}
+                  paginationMode="server"
+                  slots={{ toolbar: GridToolbar }}
+                  slotProps={{
+                    toolbar: {
+                      showQuickFilter: true,
+                      quickFilterProps: {
+                        debounceMs: 500,
+                        value: searchQuery,
+                        onChange: (event) => handleSearchChange(event.target.value)
+                      }
+                    },
+                    pagination: {
+                      labelRowsPerPage: `Rows per page:${pageSize}`,
+                      rowsPerPageOptions: [10, 20, 50],
+                      page: page,
+                      rowsPerPage: pageSize,
+                      count: total,
+                      onPageChange: (event, newPage) => {
+                        setPage(newPage);
+                      },
+                      onRowsPerPageChange: (event) => {
+                        const newPageSize = Number(event.target.value);
+                        setPageSize(newPageSize);
+                        setPage(0);
+                      }
+                    }
+                  }}
+                />
+              </Box>
+            </Card>
           </Box>
-
-          <TableStyle>
-            <DataGrid
-              rows={gameData}
-              columns={columns}
-              loading={loader}
-              getRowId={(row) => row._id}
-              paginationMode="server"
-              slots={{ toolbar: GridToolbar }}
-              slotProps={{
-                toolbar: {
-                  showQuickFilter: true,
-                  quickFilterProps: {
-                    debounceMs: 500,
-                    value: searchQuery,
-                    onChange: (event) => handleSearchChange(event.target.value)
-                  }
-                },
-                pagination: {
-                  labelRowsPerPage: `Rows per page:${pageSize}`,
-                  rowsPerPageOptions: [10, 20, 50],
-                  page: page,
-                  rowsPerPage: pageSize,
-                  count: total,
-                  onPageChange: (event, newPage) => {
-                    setPage(newPage);
-                  },
-                  onRowsPerPageChange: (event) => {
-                    const newPageSize = Number(event.target.value);
-                    setPageSize(newPageSize);
-                    setPage(0);
-                  }
-                }
-              }}
-            />
-          </TableStyle>
-        </Card>
+        </TableStyle>
       </Container>
     </>
   );

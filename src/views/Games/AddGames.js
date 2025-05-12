@@ -215,11 +215,11 @@ const AddGames = (props) => {
                 helperText={errors?.description?.message}
               />
             </Grid>
-
+{/* 
             <Grid item xs={12}>
               <FormLabel>Game Info</FormLabel>
               <TextField size="small" multiline fullWidth rows={4} {...register('game_info')} />
-            </Grid>
+            </Grid> */}
           </Grid>
         </form>
       </DialogContent>

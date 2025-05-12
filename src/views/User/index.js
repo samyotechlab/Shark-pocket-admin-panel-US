@@ -216,7 +216,7 @@ const User = () => {
                   },
                   pagination: {
                     labelRowsPerPage: `Rows per page:${pageSize}`,
-                    rowsPerPageOptions: [10, 20, 50],
+                    rowsPerPageOptions: [10, 20, 50,100],
                     page: page,
                     rowsPerPage: pageSize,
                     count: total,

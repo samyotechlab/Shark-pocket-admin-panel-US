@@ -9,6 +9,7 @@ import { useParams } from 'react-router-dom';
 import AddWinningAmount from './AddWinningAmount';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import RangeModal from './RangeModal';
+import { useCallback } from 'react';
 
 const LeaderBoard = () => {
   const [leaderBoardData, setLeaderBoardData] = useState([]);
@@ -17,30 +18,45 @@ const LeaderBoard = () => {
   const [addWinning, setAddWinning] = useState(false);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [message, setMessage] = useState('');
-  const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
   const [disabledRows, setDisabledRows] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
   const [range, setRange] = useState([]);
   const [totalUsers, setTotalUsers] = useState(0);
+  const [searchText, setSearchText] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   const { _id } = useParams();
 
-  const getAllLeaderBoard = async () => {
+  const getAllLeaderBoard = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('game_score/byGame', { userId: localStorage.getItem('user_id'), game_id: _id });
+      const response = await getByPostApi('game_score/byGame', { 
+        userId: localStorage.getItem('user_id'),
+         game_id: _id ,
+         page: page + 1,
+         pageSize,
+         search: searchText.trim()
+        });
       if (response && response.status === 200) {
         setLeaderBoardData(response?.data?.data);
         setTotalUsers(response?.data?.totalRecords);
       }
+    } catch (error) {
+      console.error('Error fetching Played History data:', error);
+      setLeaderBoardData([]);
+      setTotalUsers(0);
+    }finally{
       setLoader(false);
-    } catch (err) {
-      console.log('errror', err);
     }
-  };
+  },[page, pageSize, searchText])
   useEffect(() => {
     getAllLeaderBoard();
-  }, [pageSize, page]);
+  }, [getAllLeaderBoard]);
+
+  const handleSearch = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
 
   const fetchWinningRange = async (id) => {
     try {
@@ -86,12 +102,8 @@ const LeaderBoard = () => {
       field: '#',
       headerName: 'S.No',
       cellClassName: 'name-column--cell--capitalize',
-
       flex: 0.5,
-      valueGetter: (params) => {
-        const index = leaderBoardData?.indexOf(params.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + leaderBoardData.indexOf(params.row) + 1
     },
     {
       field: 'userName',
@@ -129,49 +141,7 @@ const LeaderBoard = () => {
       headerName: 'Winning Amount',
       flex: 1
     },
-    {
-      field: 'winningamount',
-      headerName: 'Add Wining Amount',
-      flex: 1,
-      cellClassName: 'name-column--cell--capitalize',
-      renderCell: (params) => (
-        <>
-          {params?.row?.winning_amount ? (
-            <Button variant="contained" color="primary" disabled={true} size="small">
-              + Add
-            </Button>
-          ) : (
-            <Button variant="contained" color="primary" size="small" onClick={() => handleOpen(params?.row)}>
-              + Add
-            </Button>
-          )}
-        </>
-      )
-    },
-    {
-      field: 'action',
-      headerName: 'Action',
-      flex: 1,
-      renderCell: (params) => (
-        <IconButton color="error">
-          {params?.row?.winning_amount ? (
-            params?.row?.is_displayed === 1 ? (
-              <Switch
-                title="Active"
-                color="secondary"
-                checked={true}
-                size="small"
-                onClick={(e) => statusUser(params?.row, e.target.checked)}
-              />
-            ) : (
-              <Switch title="Deactive" checked={false} size="small" onClick={(e) => statusUser(params?.row, e.target.checked)} />
-            )
-          ) : (
-            <Switch title="Disabled" disabled={true} size="small" />
-          )}
-        </IconButton>
-      )
-    }
+
   ];
   const handleClose = () => setAddWinning(false);
   return (
@@ -209,19 +179,34 @@ const LeaderBoard = () => {
               loading={loader}
               getRowId={(row) => row._id}
               slots={{ toolbar: GridToolbar }}
-              slotProps={{ toolbar: { showQuickFilter: true } }}
-              onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
-              onPageChange={(newPage) => setPage(newPage)}
-              initialState={{
+              slotProps={{
+                toolbar: {
+                  showQuickFilter: true,
+                  quickFilterProps: {
+                    debounceMs: 500,
+                    value: searchText,
+                    onChange: (event) => handleSearch(event.target.value)
+                  }
+                },
                 pagination: {
-                  paginationModel: {
-                    pageSize: pageSize
+                  labelRowsPerPage: `Rows per page:${pageSize}`,
+                  rowsPerPageOptions: [10, 20, 50,100],
+                  page: page,
+                  rowsPerPage: pageSize,
+                  count: totalUsers,
+                  onPageChange: (event, newPage) => {
+                    console.log('Pagination page changed to:', newPage);
+                    setPage(newPage);
+                  },
+                  onRowsPerPageChange: (event) => {
+                    const newPageSize = Number(event.target.value);
+                    console.log('Pagination page size changed to:', newPageSize);
+                    setPageSize(newPageSize);
+                    setPage(0);
                   }
                 }
               }}
-              pageSizeOptions={[pageSize]}
-              pageSize={pageSize}
-              pagination
+              paginationMode="server"
             />
           </Card>
         </Box>
