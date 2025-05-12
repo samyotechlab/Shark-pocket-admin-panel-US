@@ -16,12 +16,15 @@ import { postApi } from 'service/api';
 import { Stack } from '@mui/system';
 import { encryptData } from 'utils/encryptData';
 import GameInfoController from './GameInfoController';
+import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 
 const ViewGame = () => {
   const { state } = useLocation();
   const { _id } = useParams();
   const [activeTab, setActiveTab] = useState('');
   const [gameData, setGameData] = useState([]);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [actionType, setActionType] = useState('');
 
   const getGameById = async (_id) => {
     const response = await getApi(`game/byId/${_id}`, { id: localStorage.getItem('id') });
@@ -38,7 +41,17 @@ const ViewGame = () => {
     console.log('encryptData=====>', encryptedData);
     const response = await encryptionPostApi(`game/endGame`, { encryptedData });
     console.log('response', response);
-    // getGameById(_id);
+    getGameById(_id);
+  };
+
+  const abandonedGame = async () => {
+    const key = 'sharkpocketdevelopedbysamyoindoreteam';
+    console.log('key=====>', key);
+    const encryptedData = encryptData(key, _id);
+    console.log('encryptData=====>', encryptedData);
+    const response = await encryptionPostApi(`game/abandonedGame`, { encryptedData });
+    console.log('response', response);
+    getGameById(_id);
   };
   useEffect(() => {
     getGameById(_id);
@@ -84,18 +97,33 @@ const ViewGame = () => {
                 <Box width="100%">
                   <Card style={{ height: '600px', paddingTop: '15px' }}>
                     <Grid container spacing={1} style={{ marginLeft: '20px' }}>
-                      <Grid item xs={9}>
+                      <Grid item xs={4}>
                         <h2>Game Details</h2>
                       </Grid>
-                      <Grid item xs={3}>
+                      <Grid item xs={8} sx={{ display: 'flex' }}>
                         <Button
                           variant="contained"
                           onClick={() => {
-                            endGame();
+                            setActionType('end');
+                            setConfirmOpen(true);
                           }}
                           disabled={gameData.status !== 3}
+                          color="secondary"
                         >
-                          End Game
+                          End Game & Distribute Price
+                        </Button>
+                        <Button
+                          variant="contained"
+                          onClick={() => {
+                            setActionType('discard');
+                            setConfirmOpen(true);
+                          }}
+                          color="error"
+                          disabled={gameData.status !== 3}
+                          sx={{ marginLeft: 2 }}
+
+                        >
+                          Discard Game & Refund
                         </Button>
                       </Grid>
                       <Grid item xs={4}>
@@ -135,7 +163,7 @@ const ViewGame = () => {
             </TabPanel>
             <TabPanel value="3">
               <Container>
-                <PurcahseHistory />
+                <PurcahseHistory gameStatus={gameData.status}/>
               </Container>
             </TabPanel>
             <TabPanel value="4">
@@ -145,17 +173,46 @@ const ViewGame = () => {
             </TabPanel>
             <TabPanel value="5">
               <Container>
-                <LeaderBoard />
+                <LeaderBoard gameStatus={gameData.status} />
               </Container>
             </TabPanel>
             <TabPanel value="6">
               <Container>
-                <GameInfoController _id={_id}/>
+                <GameInfoController _id={_id} />
               </Container>
             </TabPanel>
           </TabContext>
         </Box>
       </Container>
+
+      <>
+        <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+          <DialogTitle fontSize={18} fontWeight="600" justifyContent="center" alignItems="center" display="flex">
+            {actionType === 'end' ? 'Confirm End Game' : 'Confirm Discard Game'}
+          </DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              Are you sure you want to{' '}
+              {actionType === 'end' ? 'end this game and distribute prizes' : 'discard this game and refund players'}?
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'center' }}>
+            <Button onClick={() => setConfirmOpen(false)} variant="contained" color="error">
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                setConfirmOpen(false);
+                actionType === 'end' ? endGame() : abandonedGame();
+              }}
+              color="secondary"
+              variant="contained"
+            >
+              Confirm
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </>
     </>
   );
 };

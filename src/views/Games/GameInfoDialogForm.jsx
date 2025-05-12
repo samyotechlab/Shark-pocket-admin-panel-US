@@ -12,7 +12,7 @@ const GameInfoDialogForm = ({ open, handleClose, editData, game_id, getInfoList 
     formState: { errors }
   } = useForm({
     defaultValues: {
-      language: null,
+      language: "",
       description: ''
     }
   });

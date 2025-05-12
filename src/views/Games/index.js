@@ -28,7 +28,7 @@ const Games = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
-  const [tabStatus, setTabStatus] = useState(3); // Default to Draft
+  const [tabStatus, setTabStatus] = useState(3);
 
   const navigate = useNavigate();
 
@@ -146,7 +146,7 @@ const Games = () => {
               fontSize: '0.6rem',
               // padding: '2px 3px',
               height: '12px',
-          
+
             }}
           />
         </Stack>
@@ -275,8 +275,17 @@ const Games = () => {
           </Button>
         </Stack>
         <TableStyle>
-          <Box display="flex" justifyContent="center" alignItems="center">
-            <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
+
+          <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
+            {/* 👉 Tabs for status filter */}
+            <Box mb={2}>
+              <Tabs value={tabStatus} onChange={handleTabChange} indicatorColor="primary" textColor="primary">
+                <Tab label="Launched" value={3} />
+                <Tab label="Draft" value={1} />
+                <Tab label="Expired" value={2} />
+                <Tab label="Abandoned" value={5} />
+
+              </Tabs>
               <Box style={{ overflow: 'auto', width: '100%' }}>
                 <DataGrid
                   rows={gameData}
@@ -312,9 +321,10 @@ const Games = () => {
                   }}
                 />
               </Box>
-            </Card>
-          </Box>
+            </Box>
+          </Card>
         </TableStyle>
+
       </Container>
     </>
   );

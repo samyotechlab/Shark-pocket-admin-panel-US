@@ -81,20 +81,22 @@ const PanVerificationRequest = () => {
       headerName: 'Pan Image',
       flex: 1,
       renderCell: (params) => (
-        <Card
-          sx={{
-            width: 60,
-            height: 60,
-            cursor: 'pointer',
-            borderRadius: '8px',
-            overflow: 'hidden',
-            transition: '0.3s',
-            '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
-          }}
-          onClick={() => setSelectedImage(params.value)}
-        >
-          <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-        </Card>
+        <a href={params.value} rel="noreferrer" target="_blank">
+          <Card
+            sx={{
+              width: 60,
+              height: 60,
+              cursor: 'pointer',
+              borderRadius: '8px',
+              overflow: 'hidden',
+              transition: '0.3s',
+              '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
+            }}
+            // onClick={() => setSelectedImage(params.value)}
+          >
+            <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          </Card>
+        </a>
       )
     },
     {
@@ -108,7 +110,7 @@ const PanVerificationRequest = () => {
             onChange={(event) => handleVerificationChange(params?.row?.user_id, event.target.checked ? 1 : 0)}
             color="primary"
           />
-        </>
+        </> 
       )
     }
   ];
@@ -165,7 +167,12 @@ const PanVerificationRequest = () => {
           </Card>
         </Box>
       </Modal>
-      <PanVerificationFormDialog open={confirmationModalOpen} onClose={handleCancel} selectedRowId={selectedRowId} getAadharList={getAadharList} />
+      <PanVerificationFormDialog
+        open={confirmationModalOpen}
+        onClose={handleCancel}
+        selectedRowId={selectedRowId}
+        getAadharList={getAadharList}
+      />
     </>
   );
 };
