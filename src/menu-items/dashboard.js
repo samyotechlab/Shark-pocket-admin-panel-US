@@ -176,7 +176,7 @@ const dashboard = {
     },
     {
       id: '13',
-      title: 'Master Fail Reasons',
+      title: 'Master Data',
       type: 'item',
       url: '/dashboard/masterReasons',
       icon: icons.IconHelp,

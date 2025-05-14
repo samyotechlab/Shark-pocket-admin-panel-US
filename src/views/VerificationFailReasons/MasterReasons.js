@@ -21,17 +21,16 @@ const MasterReasons = () => {
             <Tab label="Bank Verification Fail Reasons" value="1" />
             <Tab label="Support Reasons" value="2" />
             <Tab label="Languages" value="3" />
-
           </TabList>
         </Box>
         <TabPanel value="1">
-            <BankDetailsVerificationFail />
+          <BankDetailsVerificationFail />
         </TabPanel>
         <TabPanel value="2">
-            <SupportReasonTitle />
+          <SupportReasonTitle />
         </TabPanel>
         <TabPanel value="3">
-            <LanguageController />
+          <LanguageController />
         </TabPanel>
       </TabContext>
     </Box>

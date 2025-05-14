@@ -7,21 +7,22 @@ import { Box, Typography } from '@mui/material';
 import { getApi } from 'service/api';
 import { useEffect } from 'react';
 import { useState } from 'react';
+import { useCallback } from 'react';
 function BankVerificationRequest() {
   const navigate = useNavigate();
   const [bankData, setBankData] = useState([]);
   const [loader, setLoader] = useState(false);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [rowCount, setRowCount] = useState(0);
+  const [searchText, setSearchText] = useState('');
   const columns = [
     {
       field: '#',
       headerName: 'id',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.2,
-
-      valueGetter: (params) => {
-        const index = bankData?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + bankData?.indexOf(params?.row) + 1
     },
     {
       field: 'row_data.name_at_bank',
@@ -56,23 +57,29 @@ function BankVerificationRequest() {
     }
   ];
 
-  const getBankById = async () => {
+  const getBankById = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getApi(`documents/bankList`);
+      const response = await getApi(`documents/bankList?page=${page + 1}&limit=${pageSize}&search=${searchText}`);
       if (response && response.status === 200) {
         setBankData(response?.data?.data);
+        setRowCount(response?.data?.totalRecords);
       }
     } catch (error) {
       console.log('error', error);
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchText]);
 
   useEffect(() => {
     getBankById();
-  }, []);
+  }, [getBankById]);
+
+  const handleSearchChange = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
   return (
     <>
       <Typography variant="h5" mb={2} sx={{ fontWeight: 'bold', color: '#333' }}>
@@ -85,7 +92,31 @@ function BankVerificationRequest() {
           getRowId={(row) => row._id}
           slots={{ toolbar: GridToolbar }}
           loading={loader}
-          slotProps={{ toolbar: { showQuickFilter: true } }}
+          slotProps={{
+            toolbar: {
+              showQuickFilter: true,
+              quickFilterProps: {
+                debounceMs: 500,
+                value: searchText,
+                onChange: (event) => handleSearchChange(event.target.value)
+              }
+            },
+            pagination: {
+              labelRowsPerPage: `Rows per page:${pageSize}`,
+              rowsPerPageOptions: [10, 20, 50],
+              page: page,
+              rowsPerPage: pageSize,
+              count: rowCount,
+              onPageChange: (event, newPage) => {
+                setPage(newPage);
+              },
+              onRowsPerPageChange: (event) => {
+                const newPageSize = Number(event.target.value);
+                setPageSize(newPageSize);
+                setPage(0);
+              }
+            }
+          }}
           paginationMode="client"
           style={{
             minWidth: '800px'

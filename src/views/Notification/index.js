@@ -9,6 +9,7 @@ import TableStyle from 'ui-component/TableStyle';
 import Iconify from 'ui-component/iconify';
 import { getByPostApi } from 'service/api';
 import { Link } from 'react-router-dom';
+import { useCallback } from 'react';
 
 // ----------------------------------------------------------------------
 function BroadCast() {
@@ -18,12 +19,19 @@ function BroadCast() {
   const [total, setTotal] = useState(null);
   const [openSendRequest, setSendRequest] = useState(false);
   const [pageSize, setPageSize] = useState(10);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(0);
+  const [searchText, setSearchText] = useState('');
 
-  const getBroadCast = async () => {
+  const getBroadCast = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('notification/list/', { user_id: localStorage.getItem('user_id') });
+      const payload = {
+        user_id: localStorage.getItem('user_id'),
+        page: page + 1,
+        limit: pageSize,
+        search: searchText
+      };
+      const response = await getByPostApi('notification/list/', payload);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setWithDrawRequest(response?.data?.data);
@@ -35,11 +43,11 @@ function BroadCast() {
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchText]);
 
   useEffect(() => {
     getBroadCast();
-  }, [openAdd]);
+  }, [getBroadCast]);
 
   const columns = [
     {
@@ -47,10 +55,8 @@ function BroadCast() {
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.5,
-      valueGetter: (params) => {
-        const index = withdrawrequest?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + withdrawrequest.indexOf(params.row) + 1
+
     },
     {
       field: 'title',
@@ -73,6 +79,10 @@ function BroadCast() {
   const handleOpenAdd = () => setOpenAdd(true);
   const handleCloseAdd = () => setOpenAdd(false);
   const handleCloseSendRequest = () => setSendRequest(false);
+  const handleSearchChange = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
   return (
     <>
       <AddMeetings open={openAdd} handleClose={handleCloseAdd} getBroadCast={getBroadCast} />
@@ -103,21 +113,32 @@ function BroadCast() {
                 columns={columns}
                 getRowId={(row) => row._id}
                 slots={{ toolbar: GridToolbar }}
-                slotProps={{ toolbar: { showQuickFilter: true } }}
                 loading={loader}
-                rowCount={total}
-                onPageSizeChange={(newPageSize) => setPageSize(newPageSize)}
-                onPageChange={(newPage) => setPage(newPage)}
-                initialState={{
+                slotProps={{
+                  toolbar: {
+                    showQuickFilter: true,
+                    quickFilterProps: {
+                      debounceMs: 500,
+                      value: searchText,
+                      onChange: (event) => handleSearchChange(event.target.value)
+                    }
+                  },
                   pagination: {
-                    paginationModel: {
-                      pageSize: pageSize
+                    labelRowsPerPage: `Rows per page:${pageSize}`,
+                    rowsPerPageOptions: [10, 20, 50],
+                    page: page,
+                    rowsPerPage: pageSize,
+                    count: total,
+                    onPageChange: (event, newPage) => {
+                      setPage(newPage);
+                    },
+                    onRowsPerPageChange: (event) => {
+                      const newPageSize = Number(event.target.value);
+                      setPageSize(newPageSize);
+                      setPage(0);
                     }
                   }
                 }}
-                pageSizeOptions={[pageSize]}
-                pageSize={pageSize}
-                pagination
               />
             </Card>
           </Box>
