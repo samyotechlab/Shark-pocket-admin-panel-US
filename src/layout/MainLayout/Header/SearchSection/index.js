@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 // material-ui
 import { useTheme, styled } from '@mui/material/styles';
-import { Avatar, Box, ButtonBase, Card, Grid, InputAdornment, OutlinedInput, Popper } from '@mui/material';
+import { Avatar, Box, ButtonBase, Card, Grid, InputAdornment, OutlinedInput, Popper, Typography } from '@mui/material';
 
 // third-party
 import PopupState, { bindPopper, bindToggle } from 'material-ui-popup-state';
@@ -121,47 +121,41 @@ const SearchSection = () => {
 
   return (
     <>
-      {/* <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-        <PopupState variant="popper" popupId="demo-popup-popper">
-          {(popupState) => (
-            <>
-              <Box sx={{ ml: 2 }}>
-                <ButtonBase sx={{ borderRadius: '12px' }}>
-                  <HeaderAvatarStyle variant="rounded" {...bindToggle(popupState)}>
-                    <IconSearch stroke={1.5} size="1.2rem" />
-                  </HeaderAvatarStyle>
-                </ButtonBase>
-              </Box>
-              <PopperStyle {...bindPopper(popupState)} transition>
-                {({ TransitionProps }) => (
-                  <>
-                    <Transitions type="zoom" {...TransitionProps} sx={{ transformOrigin: 'center left' }}>
-                      <Card
-                        sx={{
-                          background: '#fff',
-                          [theme.breakpoints.down('sm')]: {
-                            border: 0,
-                            boxShadow: 'none'
-                          }
-                        }}
-                      >
-                        <Box sx={{ p: 2 }}>
-                          <Grid container alignItems="center" justifyContent="space-between">
-                            <Grid item xs>
-                              <MobileSearch value={value} setValue={setValue} popupState={popupState} />
-                            </Grid>
-                          </Grid>
-                        </Box>
-                      </Card>
-                    </Transitions>
-                  </>
-                )}
-              </PopperStyle>
-            </>
-          )}
-        </PopupState>
+      <Box
+        sx={{
+          color: '#ffffff',
+          borderRadius: '10px',
+          fontSize: '18px',
+          marginLeft:'20px',
+          fontFamily: 'Playfair Display, serif',
+        }}
+      >
+        <Typography
+          variant="h5"
+          sx={{
+            fontSize: { xs: '18px', md: '24px' },
+            fontFamily: 'Playfair Display, serif',
+            margin: 0,
+            fontWeight: 600,
+          }}
+        >
+          Welcome to the SharkPocket!
+        </Typography>
+        <Typography
+          variant="body1"
+          sx={{
+            fontSize: { xs: '18px', md: '18px' },
+            fontStyle: 'italic',
+            fontWeight: 800,
+            color: '#6A1700',
+            fontFamily: 'Playfair Display, serif',
+          }}
+        >
+          SharkPocket: Where every bite scores a winning fight
+        </Typography>
       </Box>
-      <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+
+      {/* <Box sx={{ display: { xs: 'none', md: 'block' } }}>
         <OutlineInputStyle
           id="input-search-header"
           value={value}

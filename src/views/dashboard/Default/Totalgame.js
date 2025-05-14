@@ -20,7 +20,7 @@ import ArchiveTwoToneIcon from '@mui/icons-material/ArchiveOutlined';
 import Users from 'assets/images/icons/users.svg';
 
 const CardWrapper = styled(MainCard)(({ theme }) => ({
-  backgroundColor: theme.palette.secondary.dark,
+  backgroundColor: 'rgba(106, 23, 0, 0.6)',
   color: '#fff',
   overflow: 'hidden',
   position: 'relative',
@@ -29,7 +29,7 @@ const CardWrapper = styled(MainCard)(({ theme }) => ({
     position: 'absolute',
     width: 210,
     height: 210,
-    background: theme.palette.secondary[800],
+    backgroundColor: 'rgba(106, 23, 0, 0.7)',
     borderRadius: '50%',
     top: -85,
     right: -95,
@@ -43,7 +43,7 @@ const CardWrapper = styled(MainCard)(({ theme }) => ({
     position: 'absolute',
     width: 210,
     height: 210,
-    background: theme.palette.secondary[800],
+    background: '#6A1700',
     borderRadius: '50%',
     top: -125,
     right: -15,
@@ -88,18 +88,25 @@ const TotalGame = (props) => {
                           sx={{
                             ...theme.typography.mediumAvatar,
                             cursor: 'pointer',
-                            backgroundColor: theme.palette.primary[200],
+                            backgroundColor: '#6A1700',
                             color: theme.palette.primary.dark
                           }}
                         >
-                          <img height={'50%'} src={Users} alt="No Icons" />
+                          <img
+                            height={'70%'}
+                            src={Users}
+                            alt="No Icons"
+                            style={{
+                             filter: 'brightness(10) saturate(0)', // Tint to cyan (#00d4ff)
+                            }}
+                          />
                         </Avatar>
                       </Grid>
                       <Typography
                         sx={{
-                          fontSize: '1rem',
-                          fontWeight: 500
-                          // color: theme.palette.primary[200]
+                          fontSize: '1.5rem',
+                          fontWeight: 800,
+                          fontFamily: 'Roboto, sans-serif'
                         }}
                       >
                         Total Game
@@ -125,7 +132,11 @@ const TotalGame = (props) => {
                   <Grid item xs={6}>
                     <Grid container alignItems="center">
                       <Grid item>
-                        <Typography sx={{ fontSize: '2.125rem', fontWeight: 500, mr: 1, mt: 1.75, mb: 0.75 }}>{data}</Typography>
+                        <Typography sx={{
+                          fontSize: '2.125rem',
+                          fontWeight: 500, mr: 1, mt: 1.75, mb: 0.75,
+                          fontFamily: 'Roboto, sans-serif'
+                        }}>{data}</Typography>
                       </Grid>
                     </Grid>
                   </Grid>

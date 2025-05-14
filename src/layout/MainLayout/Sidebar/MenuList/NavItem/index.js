@@ -23,13 +23,15 @@ const NavItem = ({ item, level }) => {
   const matchesSM = useMediaQuery(theme.breakpoints.down('lg'));
 
   const Icon = item.icon;
+  const isSelected = customization.isOpen.findIndex((id) => id === item.id) > -1;
+
   const itemIcon = item?.icon ? (
     <Icon stroke={1.5} size="1.3rem" />
   ) : (
     <FiberManualRecordIcon
       sx={{
-        width: customization.isOpen.findIndex((id) => id === item?.id) > -1 ? 8 : 6,
-        height: customization.isOpen.findIndex((id) => id === item?.id) > -1 ? 8 : 6
+        width: isSelected ? 8 : 6,
+        height: isSelected ? 8 : 6,
       }}
       fontSize={level > 0 ? 'inherit' : 'medium'}
     />
@@ -41,7 +43,7 @@ const NavItem = ({ item, level }) => {
   }
 
   let listItemProps = {
-    component: forwardRef((props, ref) => <Link ref={ref} {...props} to={item.url} target={itemTarget} />)
+    component: forwardRef((props, ref) => <Link ref={ref} {...props} to={item.url} target={itemTarget} />),
   };
   if (item?.external) {
     listItemProps = { component: 'a', href: item.url, target: itemTarget };
@@ -74,21 +76,66 @@ const NavItem = ({ item, level }) => {
         alignItems: 'flex-start',
         backgroundColor: level > 1 ? 'transparent !important' : 'inherit',
         py: level > 1 ? 1 : 1.25,
-        pl: `${level * 24}px`
+        pl: `${level * 24}px`,
+        '&:hover': {
+          backgroundColor: 'rgba(106, 23, 0, 0.6)',
+          '& .MuiListItemIcon-root': {
+            color: isSelected ? 'red' : 'white', // Light cyan on hover, red if selected
+          },
+        },
+        '&.Mui-selected': {
+          backgroundColor: 'rgba(106, 23, 0, 0.9)',
+
+          '& .MuiListItemIcon-root': {
+            color: 'white'
+          },
+
+          '&:hover': {
+            backgroundColor: 'rgba(106, 23, 0, 0.9)',
+            '& .MuiListItemIcon-root': {
+              color: 'white'
+            },
+          },
+        },
       }}
-      selected={customization.isOpen.findIndex((id) => id === item.id) > -1}
+      selected={isSelected}
       onClick={() => itemHandler(item.id)}
     >
-      <ListItemIcon sx={{ my: 'auto', minWidth: !item?.icon ? 18 : 36 }}>{itemIcon}</ListItemIcon>
+      <ListItemIcon
+        sx={{
+          my: 'auto',
+          minWidth: !item?.icon ? 18 : 36,
+          color: isSelected ? 'red' : '#361911',
+          '&:hover': {
+            color: 'white'
+          },
+        }}
+      >
+        {itemIcon}
+      </ListItemIcon>
       <ListItemText
         primary={
-          <Typography variant={customization.isOpen.findIndex((id) => id === item.id) > -1 ? 'h5' : 'body1'} color="inherit">
+          <Typography
+            variant={isSelected ? 'h' : 'body1'}
+            color={isSelected ? 'white' : '#361911'}
+            sx={{
+              '&:hover': {
+                color: 'white', // Use theme's secondary color
+              },
+            }}
+
+          >
             {item.title}
           </Typography>
         }
         secondary={
           item.caption && (
-            <Typography variant="caption" sx={{ ...theme.typography.subMenuCaption }} display="block" gutterBottom>
+            <Typography
+              variant="caption"
+              sx={{ ...theme.typography.subMenuCaption }}
+              display="block"
+              gutterBottom
+            >
               {item.caption}
             </Typography>
           )
@@ -109,7 +156,7 @@ const NavItem = ({ item, level }) => {
 
 NavItem.propTypes = {
   item: PropTypes.object,
-  level: PropTypes.number
+  level: PropTypes.number,
 };
 
 export default NavItem;

@@ -184,20 +184,22 @@ const User = () => {
       />
       <Container>
         <Stack direction="row" alignItems="center" mb={5} justifyContent="space-between">
-          <Typography variant="h4">User</Typography>
+          <Typography variant="h3">User</Typography>
           <Stack direction="row" alignItems="center">
             <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
               Dashboard
             </Link>
             /
-            <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
+            <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: '16px' }}>
               User
             </Link>
           </Stack>
         </Stack>
         <TableStyle>
           <Box width="100%">
-            <Card style={{ height: '700px', paddingTop: '15px' }}>
+            <Card 
+            elevation={4}
+            style={{ height: '700px', paddingTop: '15px' }}>
               <DataGrid
                 rows={userData}
                 columns={columns}

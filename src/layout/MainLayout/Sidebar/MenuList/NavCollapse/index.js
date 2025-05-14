@@ -63,6 +63,7 @@ const NavCollapse = ({ menu, level }) => {
 
   // menu collapse & item
   const menus = menu.children?.map((item) => {
+    console.log("item.type",item.type)
     switch (item.type) {
       case 'collapse':
         return <NavCollapse key={item.id} menu={item} level={level + 1} />;
@@ -78,6 +79,7 @@ const NavCollapse = ({ menu, level }) => {
   });
 
   const Icon = menu.icon;
+
   const menuIcon = menu.icon ? (
     <Icon strokeWidth={1.5} size="1.3rem" style={{ marginTop: 'auto', marginBottom: 'auto' }} />
   ) : (
@@ -104,10 +106,12 @@ const NavCollapse = ({ menu, level }) => {
         selected={selected === menu.id}
         onClick={handleClick}
       >
-        <ListItemIcon sx={{ my: 'auto', minWidth: !menu.icon ? 18 : 36 }}>{menuIcon}</ListItemIcon>
+        <ListItemIcon sx={{ my: 'auto', minWidth: !menu.icon ? 18 : 36 }}>
+          {menuIcon}
+          </ListItemIcon>
         <ListItemText
           primary={
-            <Typography variant={selected === menu.id ? 'h5' : 'body1'} color="inherit" sx={{ my: 'auto' }}>
+            <Typography variant={selected === menu.id ? 'h5' : 'h1'} color="inherit" sx={{ my: 'auto' }}>
               {menu.title}
             </Typography>
           }

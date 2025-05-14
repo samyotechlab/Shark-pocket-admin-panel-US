@@ -16,13 +16,17 @@ import {
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useEffect } from 'react';
-import { getApi } from 'service/api';
+import { getApi, getByPostApi, postApi } from 'service/api';
 import PanVerificationFormDialog from './PanVerificationFormDialog';
+import { useCallback } from 'react';
 
 const PanVerificationRequest = () => {
   const [panCardList, setPanCardList] = useState([]);
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
+  const [page, setPage] = useState(0); // MUI uses 0-based index
+  const [pageSize, setPageSize] = useState(10);
+  const [searchText, setSearchText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState(null);
@@ -44,10 +48,15 @@ const PanVerificationRequest = () => {
     setConfirmationModalOpen(false);
   };
 
-  const getAadharList = async () => {
+  const getPanList = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getApi('documents/panList', { id: localStorage.getItem('id') });
+      const response = await getByPostApi('documents/panList', {
+        id: localStorage.getItem('id'),
+        page: page + 1, // Convert to 1-based for API
+        pageSize,
+        search: searchText.trim()
+      });
       console.log('response of aadhar List ', response);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -59,10 +68,15 @@ const PanVerificationRequest = () => {
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchText]);
   useEffect(() => {
-    getAadharList();
-  }, []);
+    getPanList();
+  }, [getPanList]);
+
+  const handleSearch = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
 
   const columns = [
     {
@@ -70,10 +84,7 @@ const PanVerificationRequest = () => {
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.5,
-      valueGetter: (params) => {
-        const index = panCardList?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + panCardList.indexOf(params.row) + 1
     },
     { field: 'mobile', headerName: 'Mobile Number', flex: 1 },
     {
@@ -92,7 +103,7 @@ const PanVerificationRequest = () => {
               transition: '0.3s',
               '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
             }}
-            // onClick={() => setSelectedImage(params.value)}
+          // onClick={() => setSelectedImage(params.value)}
           >
             <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </Card>
@@ -110,7 +121,7 @@ const PanVerificationRequest = () => {
             onChange={(event) => handleVerificationChange(params?.row?.user_id, event.target.checked ? 1 : 0)}
             color="primary"
           />
-        </> 
+        </>
       )
     }
   ];
@@ -125,10 +136,37 @@ const PanVerificationRequest = () => {
         <DataGrid
           rows={panCardList}
           columns={columns}
+          loading={loader}
           getRowId={(row) => row._id}
           slots={{ toolbar: GridToolbar }}
-          slotProps={{ toolbar: { showQuickFilter: true } }}
-          paginationMode="client"
+          paginationMode="server"
+          slotProps={{
+            toolbar: {
+              showQuickFilter: true,
+              quickFilterProps: {
+                debounceMs: 500,
+                value: searchText,
+                onChange: (event) => handleSearch(event.target.value)
+              }
+            },
+            pagination: {
+              labelRowsPerPage: `Rows per page:${pageSize}`,
+              rowsPerPageOptions: [10, 20, 50],
+              page: page,
+              rowsPerPage: pageSize,
+              count: total,
+              onPageChange: (event, newPage) => {
+                console.log('Pagination page changed to:', newPage);
+                setPage(newPage);
+              },
+              onRowsPerPageChange: (event) => {
+                const newPageSize = Number(event.target.value);
+                console.log('Pagination page size changed to:', newPageSize);
+                setPageSize(newPageSize);
+                setPage(0);
+              }
+            }
+          }}
           style={{
             minWidth: '800px'
           }}
@@ -171,7 +209,7 @@ const PanVerificationRequest = () => {
         open={confirmationModalOpen}
         onClose={handleCancel}
         selectedRowId={selectedRowId}
-        getAadharList={getAadharList}
+        getPanList={getPanList}
       />
     </>
   );

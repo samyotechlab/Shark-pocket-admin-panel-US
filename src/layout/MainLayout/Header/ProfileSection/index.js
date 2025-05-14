@@ -38,7 +38,7 @@ import User1 from 'assets/images/users/user-round.svg';
 
 // assets
 import { IconLogout, IconSearch, IconSettings, IconUser } from '@tabler/icons';
-import image from '../../../../assets/images/shark.jpg';
+import image from '../../../../assets/images/shark.png';
 import { fontWeight } from '@mui/system';
 
 // ==============================|| PROFILE MENU ||============================== //
@@ -125,7 +125,7 @@ const ProfileSection = () => {
             color="inherit"
           />
         }
-        label={<Typography style={{ fontWeight: 'bold', fontSize: 16 }}> Jesse</Typography>}
+        label={<Typography style={{ fontWeight: 'bold', fontSize: 16 ,color:'#361911'}}> Manoj</Typography>}
         variant="outlined"
         ref={anchorRef}
         aria-controls={open ? 'menu-list-grow' : undefined}

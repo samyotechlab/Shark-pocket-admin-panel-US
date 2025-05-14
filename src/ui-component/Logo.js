@@ -1,6 +1,6 @@
 // material-ui
 import { useTheme } from '@mui/material/styles';
-import logo from 'assets/images/sharkLogo.png';
+import logo from 'assets/images/sharkPocketLogo.png';
 /**
  * if you want to use image instead of <svg> uncomment following.
  *
@@ -146,7 +146,24 @@ const Logo = () => {
     //   ></path>
     // </svg>
     <>
-      <img src={logo} alt="Crm" width="100" />
+      {/* <img src={logo} alt="Crm" width="100" height={"30"} style={
+        {
+          justifyContent:'center',
+          alignItems:'center'
+        }
+      }/> */}
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}>
+        <img
+          src={logo}
+          alt="Crm"
+          width="170"
+          height="60"
+        />
+      </div>
     </>
   );
 };

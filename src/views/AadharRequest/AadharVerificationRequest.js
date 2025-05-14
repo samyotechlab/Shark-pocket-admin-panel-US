@@ -9,32 +9,36 @@ import {
   CardMedia,
   CardContent,
   Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import VerificationFormDialog from './VerificationFormDialog';
-import { getApi } from 'service/api';
+import { getApi, getByPostApi } from 'service/api';
 import { useEffect } from 'react';
+import { useCallback } from 'react';
 
 const AadharVerificationRequest = () => {
   const [aadharList, setAadharList] = useState([]);
   const [aadharData, setAadharData] = useState({});
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchText, setSearchText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState(null);
   const [newVerifiedStatus, setNewVerifiedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const getAadharList = async () => {
+  const getAadharList = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getApi('documents/aadharList', { id: localStorage.getItem('id') });
-      console.log('response of aadhar List ', response);
+      const response = await getByPostApi('documents/aadharList', {
+        id: localStorage.getItem('id'),
+        page: page + 1, 
+        pageSize,
+        search: searchText.trim()
+      });
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setAadharList(response?.data?.data);
@@ -45,10 +49,10 @@ const AadharVerificationRequest = () => {
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchText]);
   useEffect(() => {
     getAadharList();
-  }, []);
+  }, [getAadharList]);
 
   const handleVerificationChange = (id, newVerifiedStatus, row) => {
     console.log('id', id);
@@ -67,16 +71,19 @@ const AadharVerificationRequest = () => {
     setConfirmationModalOpen(false);
   };
 
+  const handleSearch = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
+
   const columns = [
     {
       field: '#',
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.5,
-      valueGetter: (params) => {
-        const index = aadharList?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + aadharList.indexOf(params.row) + 1
+
     },
     { field: 'mobile', headerName: 'Mobile Number', flex: 1 },
     {
@@ -95,7 +102,7 @@ const AadharVerificationRequest = () => {
               transition: '0.3s',
               '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
             }}
-            // onClick={() => setSelectedImage(params.value)}
+          // onClick={() => setSelectedImage(params.value)}
           >
             <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </Card>
@@ -117,7 +124,7 @@ const AadharVerificationRequest = () => {
             transition: '0.3s',
             '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
           }}
-          // onClick={() => setSelectedImage(params.value)}
+        // onClick={() => setSelectedImage(params.value)}
         >
           <a href={params.value} target="_blank" rel="noreferrer">
             <CardMedia component="img" image={params.value} alt="Back" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -151,9 +158,33 @@ const AadharVerificationRequest = () => {
           rows={aadharList}
           columns={columns}
           getRowId={(row) => row._id}
+          paginationMode="server"
           slots={{ toolbar: GridToolbar }}
-          slotProps={{ toolbar: { showQuickFilter: true } }}
-          paginationMode="client"
+          slotProps={{
+            toolbar: {
+              showQuickFilter: true,
+              quickFilterProps: {
+                debounceMs: 500,
+                value: searchText,
+                onChange: (event) => handleSearch(event.target.value)
+              }
+            },
+            pagination: {
+              labelRowsPerPage: `Rows per page:${pageSize}`,
+              rowsPerPageOptions: [10, 20, 50, 100],
+              page: page,
+              rowsPerPage: pageSize,
+              count: total,
+              onPageChange: (event, newPage) => {
+                setPage(newPage);
+              },
+              onRowsPerPageChange: (event) => {
+                const newPageSize = Number(event.target.value);
+                setPageSize(newPageSize);
+                setPage(0);
+              }
+            }
+          }}
           loading={loader}
           style={{
             minWidth: '800px'

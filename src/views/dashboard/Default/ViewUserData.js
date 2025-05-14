@@ -8,7 +8,7 @@ import { Card, Grid, MenuItem, TextField, Typography, Container } from '@mui/mat
 // chart data
 import { Box, Stack } from '@mui/system';
 import TableStyle from 'ui-component/TableStyle';
-import { DataGrid, GridToolbar } from '@mui/x-data-grid';
+import { DataGrid, GridToolbar } from '@mui/x-data-grid'; 
 import { getByPostApi } from 'service/api';
 import CheckCircleIcon from '@mui/icons-material/Done';
 import ErrorIcon from '@mui/icons-material/Clear';
@@ -111,8 +111,12 @@ const ViewUserData = () => {
     <>
       <Container>
         <TableStyle>
-          <Box width="100%">
-            <Card style={{ height: '600px', paddingTop: '15px' }}>
+          <Box width="100%" >
+            <Card 
+            elevation={4}
+            style={{ 
+              height: '600px', paddingTop: '10px'
+               }}>
               <DataGrid
                 rows={userData}
                 columns={columns}
