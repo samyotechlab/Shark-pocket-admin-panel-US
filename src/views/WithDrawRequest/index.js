@@ -118,12 +118,20 @@ const WithDrawRequest = () => {
     {
       field: 'amount',
       headerName: 'Reqested Amount',
-      flex: 1
+      flex: 1,
+      renderCell: (params) => {
+        const value = Number(params?.value);
+        return <span>{value?.toFixed(2) || 0}</span>;
+      }
     },
     {
       field: 'paying_amount',
       headerName: 'Paying Amount',
-      flex: 1
+      flex: 1,
+      renderCell: (params) => {
+        const value = Number(params?.value);
+        return <span>{value?.toFixed(2) || 0}</span>;
+      }
     },
     {
       field: 'created_at',
@@ -181,7 +189,6 @@ const WithDrawRequest = () => {
     }
   ];
 
-  
   const handleSearchChange = (value) => {
     setSearchQuery(value);
     setPage(0);
@@ -250,7 +257,7 @@ const WithDrawRequest = () => {
           <Box width="100%">
             <Card style={{ height: '600px', paddingTop: '15px' }}>
               <DataGrid
-                rows={withdrawrequest||[]}
+                rows={withdrawrequest || []}
                 columns={columns}
                 loading={loader}
                 getRowId={(row) => row._id}

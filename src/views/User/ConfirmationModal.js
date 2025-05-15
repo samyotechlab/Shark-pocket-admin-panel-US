@@ -19,7 +19,7 @@ const ConfirmationModal = ({ open, setOpen, message, handleConfirm }) => {
 
   const handleClose = () => {
     setOpen(false);
-    navigate(-1);
+    // navigate(-1);
   };
 
   return (

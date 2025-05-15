@@ -14,6 +14,7 @@ import ErrorIcon from '@mui/icons-material/Clear';
 import HourglassEmptyIcon from '@mui/icons-material/AccessTimeRounded';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import { Link } from 'react-router-dom';
+import { useCallback } from 'react';
 
 // ----------------------------------------------------------------------
 
@@ -24,12 +25,21 @@ const HelpSupport = () => {
   const [total, setTotal] = useState(null);
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [message, setMessage] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [searchText, setSearchText] = useState('');
   const [propsData, setPropsData] = useState({});
 
-  const getHelpAndSupport = async () => {
+  const getHelpAndSupport = useCallback(async () => {
     setLoader(true);
     try {
-      const response = await getByPostApi('helpAndSupport_request/list', { user_id: localStorage.getItem('user_id') });
+      const payload = {
+        user_id: localStorage.getItem('user_id'),
+        page: page + 1,
+        limit: pageSize,
+        search: searchText
+      };
+      const response = await getByPostApi('helpAndSupport_request/list', payload);
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setHelpSupportData(response?.data?.data);
@@ -40,11 +50,11 @@ const HelpSupport = () => {
     } finally {
       setLoader(false);
     }
-  };
+  }, [page, pageSize, searchText]);
 
   useEffect(() => {
     getHelpAndSupport();
-  }, []);
+  }, [getHelpAndSupport]);
 
   const statusUser = async (data, status) => {
     const Data = { data, status };
@@ -65,10 +75,7 @@ const HelpSupport = () => {
       headerName: 'S.no',
       cellClassName: 'name-column--cell--capitalize',
       flex: 0.2,
-      valueGetter: (params) => {
-        const index = helpSupportData?.indexOf(params?.row);
-        return index + 1 < 10 ? `0${index + 1}` : index + 1;
-      }
+      valueGetter: (params) => page * pageSize + helpSupportData.indexOf(params.row) + 1
     },
     {
       field: 'user_name',
@@ -120,6 +127,10 @@ const HelpSupport = () => {
   ];
   const handleOpenAdd = () => setOpenAdd(true);
   const handleCloseAdd = () => setOpenAdd(false);
+  const handleSearchChange = (value) => {
+    setSearchText(value);
+    setPage(0);
+  };
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
@@ -143,10 +154,34 @@ const HelpSupport = () => {
               <DataGrid
                 rows={helpSupportData || []}
                 columns={columns}
+                loading={loader}
                 getRowId={(row) => row._id}
                 slots={{ toolbar: GridToolbar }}
-                slotProps={{ toolbar: { showQuickFilter: true } }}
-                rowCount={total}
+                slotProps={{
+                  toolbar: {
+                    showQuickFilter: true,
+                    quickFilterProps: {
+                      debounceMs: 500,
+                      value: searchText,
+                      onChange: (event) => handleSearchChange(event.target.value)
+                    }
+                  },
+                  pagination: {
+                    labelRowsPerPage: `Rows per page:${pageSize}`,
+                    rowsPerPageOptions: [10, 20, 50],
+                    page: page,
+                    rowsPerPage: pageSize,
+                    count: total,
+                    onPageChange: (event, newPage) => {
+                      setPage(newPage);
+                    },
+                    onRowsPerPageChange: (event) => {
+                      const newPageSize = Number(event.target.value);
+                      setPageSize(newPageSize);
+                      setPage(0);
+                    }
+                  }
+                }}
               />
             </Card>
           </Box>
