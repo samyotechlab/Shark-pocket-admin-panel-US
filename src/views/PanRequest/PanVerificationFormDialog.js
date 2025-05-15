@@ -23,7 +23,7 @@ const PanVerificationFormDialog = ({ open, onClose,selectedRowId,getAadharList }
   const onSubmit = async (values) => {
     const obj = {
       name: values.name,
-      mobile: values.pan,
+      pan: values.pan,
       user_id: selectedRowId
     };
 

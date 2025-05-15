@@ -7,7 +7,7 @@ import Iconify from 'ui-component/iconify';
 import TableStyle from 'ui-component/TableStyle';
 import { getByPostApi } from 'service/api';
 import AddAmount from './AddAmount';
-const DepositeWallet = () => {
+const DepositeWallet = ({userData}) => {
   const [loader, setLoader] = useState(false);
   const [depositeWalletData, setDepositeWalletData] = useState([]);
   const [amount, setAmount] = useState('');
@@ -88,22 +88,39 @@ const DepositeWallet = () => {
   return (
     <>
       <AddAmount open={openAdd} handleClose={handleCloseAdd} id={_id} getDepositeWallet={getAllDepositeWallet} amount={amount} />
-      <Stack direction="row" alignItems="center" mb={5} justifyContent="space-between">
-        <Box>
-          <Typography variant="h4">Deposite Wallet</Typography>
-          <br />
-          <Typography variant="h4">Total Amount :{amount}</Typography>
-        </Box>
-        <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={2}>
-          <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
-            Add Amount
-          </Button>
-        </Stack>
-      </Stack>
-
       <TableStyle>
         <Box width="100%">
-          <Card style={{ height: '600px', paddingTop: '15px' }}>
+          <Card
+            elevation={3}
+            style={{ height: '600px', paddingTop: '15px' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <Box
+                sx={{
+                  paddingLeft:2
+                }}
+              >
+                <Typography variant="h4">Total Amount: {amount}</Typography>
+              </Box>
+              <Box
+                sx={{
+                  marginRight:2
+                }}
+              >
+                <Button
+                  variant="contained"
+                  startIcon={<Iconify icon="eva:plus-fill" />}
+                  onClick={handleOpenAdd}
+                >
+                  Add Amount
+                </Button>
+              </Box>
+            </Box>
             <DataGrid
               rows={depositeWalletData ?? []}
               columns={columns}
