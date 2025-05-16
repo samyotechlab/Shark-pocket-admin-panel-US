@@ -197,21 +197,6 @@ const WithDrawRequest = () => {
 
   const handleCloseSendRequest = () => setSendRequest(false);
 
-  // const filteredRequests = withdrawrequest
-  //   ?.filter((request) => {
-  //     if (statusFilter === '') return true;
-  //     if (statusFilter === 'Pending' && request.status === 0) return true;
-  //     if (statusFilter === 'Rejected' && request.status === 2) return true;
-  //     if (statusFilter === 'Approved' && request.status === 5) return true;
-
-  //     return false;
-  //   })
-  //   ?.map((request) => ({
-  //     ...request,
-  //     account_number: request.account_number || '',
-  //     ifsc: request.ifsc || ''
-  //   }));
-  // console.log('filter', filteredRequests);
   return (
     <>
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
