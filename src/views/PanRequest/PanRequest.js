@@ -1,22 +1,9 @@
 import React, { useState } from 'react';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import {
-  Box,
-  Modal,
-  Typography,
-  Switch,
-  Card,
-  CardMedia,
-  CardContent,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions
-} from '@mui/material';
+import { Box, Modal, Typography, Switch, Card, CardMedia, CardContent, Button } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useEffect } from 'react';
-import { getApi, getByPostApi, postApi } from 'service/api';
+import { getByPostApi } from 'service/api';
 import PanVerificationFormDialog from './PanVerificationFormDialog';
 import { useCallback } from 'react';
 
@@ -24,7 +11,7 @@ const PanVerificationRequest = () => {
   const [panCardList, setPanCardList] = useState([]);
   const [loader, setLoader] = useState(false);
   const [total, setTotal] = useState(null);
-  const [page, setPage] = useState(0); // MUI uses 0-based index
+  const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [searchText, setSearchText] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
@@ -53,7 +40,7 @@ const PanVerificationRequest = () => {
     try {
       const response = await getByPostApi('documents/panList', {
         id: localStorage.getItem('id'),
-        page: page + 1, // Convert to 1-based for API
+        page: page + 1,
         pageSize,
         search: searchText.trim()
       });
@@ -103,7 +90,7 @@ const PanVerificationRequest = () => {
               transition: '0.3s',
               '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
             }}
-          // onClick={() => setSelectedImage(params.value)}
+            // onClick={() => setSelectedImage(params.value)}
           >
             <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </Card>

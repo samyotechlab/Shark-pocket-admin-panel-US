@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from 'react';
 // @mui
-import { Stack, Button, Container, Typography, Card, Box, IconButton, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+import { Stack, Button, Container, Typography, Card, Box } from '@mui/material';
 import TableStyle from '../../ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { getApi, getByPostApi, postApi } from 'service/api';
@@ -13,6 +13,7 @@ import ApprovedRequest from './ApprovedRequest';
 import ConfirmationModal from 'views/User/ConfirmationModal';
 import { Link } from 'react-router-dom';
 import { useCallback } from 'react';
+import { Tabs, Tab } from '@mui/material';
 
 // ----------------------------------------------------------------------
 
@@ -104,7 +105,7 @@ const WithDrawRequest = () => {
     {
       field: '#',
       headerName: 'S.no',
-      cellClassName: 'name-column--cell--capitalize',
+      cellClassName: 'name-column--cell name-column--cell--capitalize',
       flex: 0.2,
       valueGetter: (params) => page * pageSize + withdrawrequest?.indexOf(params?.row) + 1
     },
@@ -112,7 +113,7 @@ const WithDrawRequest = () => {
       field: 'user_name',
       headerName: 'Name',
       flex: 1,
-      cellClassName: 'name-column--cell name-column--cell--capitalize'
+      cellClassName: 'name-column--cell name-column--cell--capitalize',
     },
 
     {
@@ -226,21 +227,6 @@ const WithDrawRequest = () => {
         <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
           <Typography variant="h4">With Draw Request</Typography>
           <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
-            <FormControl variant="outlined" size="small" style={{ minWidth: 200 }}>
-              <InputLabel>Status</InputLabel>
-              <Select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                label="Status" // This ensures the label is displayed inside the dropdown when no value is selected
-              >
-                <MenuItem value={1}>
-                  <em>All</em>
-                </MenuItem>
-                <MenuItem value={0}>Pending</MenuItem>
-                <MenuItem value={2}>Rejected</MenuItem>
-                <MenuItem value={5}>Approved</MenuItem>
-              </Select>
-            </FormControl>
             <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
               <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
                 Dashboard
@@ -256,6 +242,15 @@ const WithDrawRequest = () => {
         <TableStyle>
           <Box width="100%">
             <Card style={{ height: '600px', paddingTop: '15px' }}>
+              <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+                <Tabs value={statusFilter} onChange={(event, newValue) => setStatusFilter(newValue)} aria-label="withdraw status tabs">
+                  <Tab label="All" value={1} />
+                  <Tab label="Pending" value={0} />
+                  <Tab label="Rejected" value={2} />
+                  <Tab label="Approved" value={5} />
+                </Tabs>
+              </Box>
+
               <DataGrid
                 rows={withdrawrequest || []}
                 columns={columns}
