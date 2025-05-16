@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Card, Grid, Typography } from '@mui/material';
+import { Button, Card, Grid, Typography, CardContent } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { useParams } from 'react-router-dom';
@@ -19,6 +19,7 @@ const BankInfo = () => {
     setLoader(true);
     try {
       const response = await getByPostApi('bank_account/byId', { Id: localStorage.getItem('id'), user_id: _id });
+      console.log("response of bank ",response.data.data)
       if (response && response.status === 200) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setBankData(response?.data?.data);
@@ -54,38 +55,64 @@ const BankInfo = () => {
         bankData={bankData}
         isEditMode={isEditMode}
       />
-      <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-        <Typography variant="h4">Bank Information</Typography>
-        <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
-          <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
-            {isEditMode ? 'Edit Bank Detail' : 'Add Bank Detail'}
-          </Button>
-        </Stack>
-      </Stack>
-      <TableStyle>
-        <Box width="100%">
-          <Card style={{ height: '600px', paddingTop: '15px' }}>
-            <Grid container spacing={1} style={{ marginLeft: '20px' }}>
-              <Grid item xs={12}>
-                <h2>Bank detail</h2>
-              </Grid>
+      <Box sx={{ padding: 2, maxWidth: '1200px', margin: '0 auto' }}>
+        <Card
+          elevation={3}
+          sx={{
+            borderRadius: '8px',
+            mb: 3,
+          }}
+        >
+          <CardContent sx={{ padding: 3 }}>
+            <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 2 }}>
+              Bank Detail
+            </Typography>
 
-              <Grid item xs={4}>
-                <h4>Bank Name</h4>
-                {loader ? '' : <p>{bankData?.bank_name ? bankData?.bank_name : '-'}</p>}
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={4}>
+                <Typography variant="body2"
+                  color="text.secondary"
+                  sx={{
+                    color: 'black',
+                    fontWeight: '500'
+                  }}
+                >
+                  Bank Name
+                </Typography>
+                <Typography variant="body1">
+                  {loader ? 'Loading...' : bankData?.bank_name || '-'}
+                </Typography>
               </Grid>
-              <Grid item xs={4}>
-                <h4>Account number</h4>
-                {loader ? '' : <p>{bankData?.account_no ? bankData?.account_no : '-'}</p>}
+              <Grid item xs={12} sm={4}>
+                <Typography variant="body2" color="text.secondary"
+                  sx={{
+                    color: 'black',
+                    fontWeight: '500'
+                  }}
+                >
+                  Account Number
+                </Typography>
+                <Typography variant="body1">
+                  {loader ? 'Loading...' : bankData?.account_no || '-'}
+                </Typography>
               </Grid>
-              <Grid item xs={4}>
-                <h4>Ifsc Code</h4>
-                {loader ? '' : <p>{bankData?.ifsc_code ? bankData?.ifsc_code : '-'}</p>}
+              <Grid item xs={12} sm={4}>
+                <Typography variant="body2" color="text.secondary"
+                  sx={{
+                    color: 'black',
+                    fontWeight: '500'
+                  }}
+                >
+                  IFSC Code
+                </Typography>
+                <Typography variant="body1">
+                  {loader ? 'Loading...' : bankData?.ifsc_code || '-'}
+                </Typography>
               </Grid>
             </Grid>
-          </Card>
-        </Box>
-      </TableStyle>
+          </CardContent>
+        </Card>
+      </Box>
     </>
   );
 };
