@@ -69,7 +69,6 @@ const GamePlayedHistory = () => {
         const tripleDigit = params.row?.triple_digit || {};
         const quadruple_digit = params.row?.quadruple_digit || {};
         const super_number = params?.row?.super_number?.score || {};
-        console.log('params---->', params)
 
         return (
           <div>

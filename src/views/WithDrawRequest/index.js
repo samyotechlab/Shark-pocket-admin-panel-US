@@ -2,7 +2,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from 'react';
 // @mui
-import { Stack, Button, Container, Typography, Card, Box } from '@mui/material';
+import { Stack, Button, Container, Typography, Card, Box ,IconButton} from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+
 import TableStyle from '../../ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { getApi, getByPostApi, postApi } from 'service/api';
@@ -11,7 +13,7 @@ import ErrorIcon from '@mui/icons-material/Clear';
 import HourglassEmptyIcon from '@mui/icons-material/AccessTimeRounded';
 import ApprovedRequest from './ApprovedRequest';
 import ConfirmationModal from 'views/User/ConfirmationModal';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCallback } from 'react';
 import { Tabs, Tab } from '@mui/material';
 
@@ -31,6 +33,7 @@ const WithDrawRequest = () => {
   const [page, setPage] = useState(0);
   const [rowData, setRowData] = useState();
   const [searchQuery, setSearchQuery] = useState('');
+    const navigate = useNavigate();
 
   const getWithDrawRequest = useCallback(async () => {
     setLoader(true);
@@ -68,6 +71,10 @@ const WithDrawRequest = () => {
   useEffect(() => {
     getWithDrawRequest();
   }, [getWithDrawRequest]);
+
+    const handleBack = () => {
+    navigate(-1); // Navigates back to the previous page
+  };
 
   const getWithdrawRequestById = async (data) => {
     try {
@@ -209,24 +216,36 @@ const WithDrawRequest = () => {
         rowData={rowData}
       />
       <Container>
-        <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-          <Typography variant="h4">With Draw Request</Typography>
-          <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
-            <Stack direction="row" alignItems="center" justifyContent={'flex-end'}>
-              <Link to="/" style={{ textDecoration: 'none', fontSize: 16 }}>
-                Dashboard
-              </Link>
-              /
-              <Link to="" style={{ color: 'blue', textDecoration: 'none', fontSize: 16 }}>
-                WithDrawRequest
-              </Link>
-            </Stack>
-          </Stack>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="flex-start"
+          spacing={1}
+        >
+          <IconButton
+            sx={{
+              color: 'black',
+              '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+            }}
+            aria-label="back"
+            onClick={handleBack}
+          >
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography
+            variant="h3"
+            sx={{
+              color: 'black',
+              fontFamily: 'sans-serif',
+            }}
+          >
+            Withdraw Request
+          </Typography>
         </Stack>
 
         <TableStyle>
           <Box width="100%">
-            <Card style={{ height: '600px', paddingTop: '15px' }}>
+            <Card style={{ height: '750px', paddingTop: '15px' }}>
               <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
                 <Tabs value={statusFilter} onChange={(event, newValue) => setStatusFilter(newValue)} aria-label="withdraw status tabs">
                   <Tab label="All" value={1} />
@@ -267,6 +286,23 @@ const WithDrawRequest = () => {
                       setPage(0);
                     }
                   }
+                }}
+                sx={{
+                  '& .MuiDataGrid-root': {
+                    border: 'none',
+                    fontSize: '14px',
+                    width: '100%',
+                  },
+                  '& .MuiDataGrid-footerContainer': {
+                    // backgroundColor: 'red',
+                    borderTop: '1px solid #e0e0e0',
+                    // justifyContent:'center',
+                    paddingBottom: '6%',
+                    height: '15%',
+                    '& .MuiTablePagination-root': {
+                      color: '#333',
+                    },
+                  },
                 }}
               />
             </Card>
