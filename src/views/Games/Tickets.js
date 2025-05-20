@@ -110,8 +110,8 @@ const Tickets = () => {
     <>
       <AddTicket open={openAdd} handleClose={handleCloseAddTicketDetails} data={propsData} id={_id} getAllTickets={getAllTickets} />
       {/* <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} /> */}
-      <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
-        <Typography variant="h4">Tickets</Typography>
+      <Stack direction="row" alignItems="center" justifyContent={'space-between'}>
+        <Typography variant="h3">Tickets</Typography>
         <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}>
           <Button onClick={handleOpenAddTicketDetails} variant="contained" startIcon={<Iconify icon="eva:plus-fill" />}>
             Add Tickets

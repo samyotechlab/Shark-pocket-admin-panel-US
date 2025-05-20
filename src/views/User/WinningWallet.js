@@ -76,13 +76,15 @@ const WinningWallet = () => {
   ];
   return (
     <>
-      <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
+      {/* <Stack direction="row" alignItems="center" mb={5} justifyContent={'space-between'}>
         <Typography variant="h4">Game Played History</Typography>
         <Stack direction="row" alignItems="center" justifyContent={'flex-end'} spacing={2}></Stack>
-      </Stack>
+      </Stack> */}
       <TableStyle>
         <Box width="100%">
           <Card style={{ height: '600px', paddingTop: '15px' }}>
+            <Typography variant="h4">Game Played History</Typography>
+
             <DataGrid
               rows={winningWallet ?? []}
               columns={column}
@@ -91,6 +93,26 @@ const WinningWallet = () => {
               slotProps={{ toolbar: { showQuickFilter: true } }}
               loading={loader}
               rowCount={total}
+              style={{
+                minWidth: '800px'
+              }}
+              sx={{
+                '& .MuiDataGrid-cell:last-child': {
+                  overflow: 'unset !important'
+                },
+                '& .MuiDataGrid-root': {
+                  border: '1px solid #e0e0e0',
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                },
+                // Header styling
+                '& .MuiDataGrid-columnHeaders': {
+                  backgroundColor: '#1976d2', // Blue header background
+                  color: '#fff', // White text
+                  fontWeight: 'bold',
+                  borderBottom: '2px solid #1565c0',
+                },
+              }}
             />
           </Card>
         </Box>

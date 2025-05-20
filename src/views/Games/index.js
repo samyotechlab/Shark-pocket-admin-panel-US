@@ -12,6 +12,7 @@ import ViewIcon from '@mui/icons-material/Visibility';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useNavigate } from 'react-router-dom';
 import ConfirmationModal from 'views/User/ConfirmationModal';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 const Games = () => {
   const [openAdd, setOpenAdd] = useState(false);
@@ -116,6 +117,10 @@ const Games = () => {
   const handleGameEdit = (data) => {
     setPropsData(data);
     setOpenAdd(true);
+  };
+
+    const handleBack = () => {
+    navigate(-1); 
   };
 
   const columns = [
@@ -268,16 +273,39 @@ const Games = () => {
       <ConfirmationModal open={openConfirmation} setOpen={setOpenConfirmation} message={message} handleConfirm={handleConfirm} />
       <AddGames open={openAdd} handleClose={handleCloseAdd} data={propsData} getGameData={getAllGames} />
       <Container>
-        <Stack direction="row" alignItems="center" mb={3} justifyContent="space-between">
-          <Typography variant="h4">Games</Typography>
-          <Button variant="contained" startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
+        <Stack direction="row" alignItems="center" mb={3} justifyContent="flex-start">
+           <IconButton
+            sx={{
+              color: 'black',
+              '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+            }}
+            aria-label="back"
+            onClick={handleBack}
+          >
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography
+            variant="h3"
+            sx={{
+              color: 'black',
+              fontFamily: 'sans-serif',
+            }}
+          >
+            Games
+          </Typography>
+          <Button variant="contained" 
+          sx={{
+            marginLeft : '78%'
+          }}
+           startIcon={<Iconify icon="eva:plus-fill" />} onClick={handleOpenAdd}>
             Add Games
           </Button>
         </Stack>
         <TableStyle>
 
-          <Card style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
-            {/* 👉 Tabs for status filter */}
+          <Card 
+          elevation={3}
+          style={{ height: 'auto', width: '100%', paddingTop: '15px' }}>
             <Box mb={2}>
               <Tabs value={tabStatus} onChange={handleTabChange} indicatorColor="primary" textColor="primary">
                 <Tab label="Launched" value={3} />
