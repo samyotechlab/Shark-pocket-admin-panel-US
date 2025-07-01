@@ -36,7 +36,7 @@ const GameInfoDialogForm = ({ open, handleClose, editData, game_id, getInfoList 
   const fetchLanguages = async () => {
     try {
       const response = await getApi('language/list');
-      setLanguages(response?.data || []);
+      setLanguages(response?.data?.data || []);
     } catch (err) {
       console.error('Failed to fetch languages:', err);
       setLanguages([]);
