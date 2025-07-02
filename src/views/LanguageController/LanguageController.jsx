@@ -27,7 +27,7 @@ const LanguageController = () => {
     try {
       const response = await getApi('language/list');
       if (response.status == 200) {
-        setLanguages(response.data);
+        setLanguages(response?.data?.data || []);
       }
     } catch (error) {
       console.log(error);
