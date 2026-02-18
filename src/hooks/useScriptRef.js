@@ -12,6 +12,7 @@ const useScriptRef = () => {
     []
   );
 
+  
   return scripted;
 };
 
