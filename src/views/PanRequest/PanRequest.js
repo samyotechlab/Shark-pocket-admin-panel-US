@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import { Box, Modal, Typography, Switch, Card, CardMedia, CardContent, Button } from '@mui/material';
+import { Box, Modal, Typography, Switch, Card, CardMedia, CardContent, Button, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useEffect } from 'react';
 import { getByPostApi } from 'service/api';
 import PanVerificationFormDialog from './PanVerificationFormDialog';
 import { useCallback } from 'react';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { useNavigate } from 'react-router';
 
 const PanVerificationRequest = () => {
   const [panCardList, setPanCardList] = useState([]);
@@ -18,6 +20,7 @@ const PanVerificationRequest = () => {
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState(null);
   const [newVerifiedStatus, setNewVerifiedStatus] = useState(null);
+  const navigate = useNavigate();
 
   const handleVerificationChange = (id, newVerifiedStatus) => {
     setSelectedRowId(id);
@@ -65,6 +68,9 @@ const PanVerificationRequest = () => {
     setPage(0);
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
   const columns = [
     {
       field: '#',
@@ -90,7 +96,7 @@ const PanVerificationRequest = () => {
               transition: '0.3s',
               '&:hover': { transform: 'scale(1.1)', boxShadow: 3 }
             }}
-            // onClick={() => setSelectedImage(params.value)}
+          // onClick={() => setSelectedImage(params.value)}
           >
             <CardMedia component="img" image={params.value} alt="Front" sx={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </Card>
@@ -115,9 +121,27 @@ const PanVerificationRequest = () => {
 
   return (
     <>
-      <Typography variant="h5" mb={2} sx={{ fontWeight: 'bold', color: '#333' }}>
-        Pan Verification Requests
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <IconButton
+          sx={{
+            color: 'black',
+            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+          }}
+          aria-label="back"
+          onClick={handleBack}
+        >
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography
+          variant="h3"
+          sx={{
+            color: 'black',
+            fontFamily: 'sans-serif',
+          }}
+        >
+          Pan Verification request
+        </Typography>
+      </Box>
 
       <Box sx={{ height: 'auto', width: '100%', backgroundColor: 'white', borderRadius: '8px', boxShadow: 1 }}>
         <DataGrid

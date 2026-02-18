@@ -26,6 +26,7 @@ const BankDetailsVerificationFail = () => {
     setLoading(true);
     try {
       const response = await getApi('reason/list');
+      console.log(response);
       if (response.status == 200) {
         setReasons(response.data);
       }

@@ -9,12 +9,16 @@ import {
   CardMedia,
   CardContent,
   Button,
+  IconButton,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import VerificationFormDialog from './VerificationFormDialog';
 import { getApi, getByPostApi } from 'service/api';
 import { useEffect } from 'react';
 import { useCallback } from 'react';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Navigate, useNavigate } from 'react-router';
+import { Stack } from 'immutable';
 
 const AadharVerificationRequest = () => {
   const [aadharList, setAadharList] = useState([]);
@@ -29,13 +33,14 @@ const AadharVerificationRequest = () => {
   const [selectedRowId, setSelectedRowId] = useState(null);
   const [newVerifiedStatus, setNewVerifiedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const getAadharList = useCallback(async () => {
     setLoader(true);
     try {
       const response = await getByPostApi('documents/aadharList', {
         id: localStorage.getItem('id'),
-        page: page + 1, 
+        page: page + 1,
         pageSize,
         search: searchText.trim()
       });
@@ -74,6 +79,10 @@ const AadharVerificationRequest = () => {
   const handleSearch = (value) => {
     setSearchText(value);
     setPage(0);
+  };
+
+  const handleBack = () => {
+    navigate(-1);
   };
 
   const columns = [
@@ -149,10 +158,27 @@ const AadharVerificationRequest = () => {
 
   return (
     <>
-      <Typography variant="h5" mb={2} sx={{ fontWeight: 'bold', color: '#333' }}>
-        Aadhar Verification Requests
-      </Typography>
-
+<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+  <IconButton
+    sx={{
+      color: 'black',
+      '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+    }}
+    aria-label="back"
+    onClick={handleBack}
+  >
+    <ArrowBackIcon />
+  </IconButton>
+  <Typography
+    variant="h3"
+    sx={{
+      color: 'black',
+      fontFamily: 'sans-serif',
+    }}
+  >
+    Aadhar Verification request
+  </Typography>
+</Box>
       <Box sx={{ height: 'auto', width: '100%', backgroundColor: 'white', borderRadius: '8px', boxShadow: 1 }}>
         <DataGrid
           rows={aadharList}

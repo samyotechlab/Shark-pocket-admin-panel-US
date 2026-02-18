@@ -2,12 +2,14 @@ import * as React from 'react';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import IconButton from '@mui/material/IconButton';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { useNavigate } from 'react-router-dom';
 import { Box, Typography } from '@mui/material';
 import { getApi } from 'service/api';
 import { useEffect } from 'react';
 import { useState } from 'react';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useCallback } from 'react';
+import { useNavigate } from 'react-router';
+
 function BankVerificationRequest() {
   const navigate = useNavigate();
   const [bankData, setBankData] = useState([]);
@@ -15,7 +17,7 @@ function BankVerificationRequest() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [rowCount, setRowCount] = useState(0);
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(''); 
   const columns = [
     {
       field: '#',
@@ -80,11 +82,32 @@ function BankVerificationRequest() {
     setSearchText(value);
     setPage(0);
   };
+    const handleBack = () => {
+    navigate(-1);
+  };
   return (
     <>
-      <Typography variant="h5" mb={2} sx={{ fontWeight: 'bold', color: '#333' }}>
-        Bank Verification Requests
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <IconButton
+          sx={{
+            color: 'black',
+            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+          }}
+          aria-label="back"
+          onClick={handleBack}
+        >
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography
+          variant="h3"
+          sx={{
+            color: 'black',
+            fontFamily: 'sans-serif',
+          }}
+        >
+          Bank Verification request
+        </Typography>
+      </Box>
       <Box sx={{ height: 'auto', width: '100%', backgroundColor: 'white', borderRadius: '8px', boxShadow: 1 }}>
         <DataGrid
           rows={bankData}

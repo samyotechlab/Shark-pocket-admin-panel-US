@@ -1,10 +1,5 @@
-/* eslint-disable react/prop-types */
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from 'react';
-// @mui
-import { Stack, Button, Container, Typography, Card, Box ,IconButton} from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-
+import { Stack, Button, Container, Typography, Card, Box, IconButton, } from '@mui/material';
 import TableStyle from '../../ui-component/TableStyle';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import { getApi, getByPostApi, postApi } from 'service/api';
@@ -16,9 +11,8 @@ import ConfirmationModal from 'views/User/ConfirmationModal';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCallback } from 'react';
 import { Tabs, Tab } from '@mui/material';
-
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 // ----------------------------------------------------------------------
-
 const WithDrawRequest = () => {
   const [loader, setLoader] = useState(false);
   const [withdrawrequest, setWithDrawRequest] = useState([]);
@@ -33,7 +27,7 @@ const WithDrawRequest = () => {
   const [page, setPage] = useState(0);
   const [rowData, setRowData] = useState();
   const [searchQuery, setSearchQuery] = useState('');
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const getWithDrawRequest = useCallback(async () => {
     setLoader(true);
@@ -71,10 +65,6 @@ const WithDrawRequest = () => {
   useEffect(() => {
     getWithDrawRequest();
   }, [getWithDrawRequest]);
-
-    const handleBack = () => {
-    navigate(-1); // Navigates back to the previous page
-  };
 
   const getWithdrawRequestById = async (data) => {
     try {
@@ -202,6 +192,10 @@ const WithDrawRequest = () => {
     setPage(0);
   };
 
+  const handleBack = () => {
+    navigate(-1);
+  };
+
   const handleCloseSendRequest = () => setSendRequest(false);
 
   return (
@@ -239,14 +233,14 @@ const WithDrawRequest = () => {
               fontFamily: 'sans-serif',
             }}
           >
-            Withdraw Request
+            WithDraw Request
           </Typography>
         </Stack>
 
         <TableStyle>
           <Box width="100%">
-            <Card style={{ height: '750px', paddingTop: '15px' }}>
-              <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+            <Card style={{ height: '700px' }}>
+              <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                 <Tabs value={statusFilter} onChange={(event, newValue) => setStatusFilter(newValue)} aria-label="withdraw status tabs">
                   <Tab label="All" value={1} />
                   <Tab label="Pending" value={0} />
@@ -288,21 +282,13 @@ const WithDrawRequest = () => {
                   }
                 }}
                 sx={{
-                  '& .MuiDataGrid-root': {
-                    border: 'none',
-                    fontSize: '14px',
-                    width: '100%',
-                  },
                   '& .MuiDataGrid-footerContainer': {
-                    // backgroundColor: 'red',
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    padding: '10px',
                     borderTop: '1px solid #e0e0e0',
-                    // justifyContent:'center',
-                    paddingBottom: '6%',
-                    height: '15%',
-                    '& .MuiTablePagination-root': {
-                      color: '#333',
-                    },
-                  },
+                    marginBottom: '30px'
+                  }
                 }}
               />
             </Card>
